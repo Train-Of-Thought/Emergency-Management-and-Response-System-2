@@ -1,0 +1,68 @@
+/* ============================== GUEST FEATURE PAGE ============================== */
+
+.guest-feature-page .feature-page-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.guest-feature-page .guest-public-record {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #39445a;
+    border-radius: 13px;
+    background: #1b2230;
+}
+
+.guest-feature-page .guest-public-record h2,
+.guest-feature-page .guest-public-record p {
+    margin: 0;
+}
+
+.guest-feature-page .guest-public-record small {
+    color: #aeb8ca;
+}
+
+.guest-feature-page .guest-occupancy-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.guest-feature-page .guest-occupancy-low { background: #167447; border-color: #23895a; }
+.guest-feature-page .guest-occupancy-available { background: #2865b0; border-color: #3d7fc8; }
+.guest-feature-page .guest-occupancy-almost-full { background: #b83c3c; border-color: #d15b5b; }
+.guest-feature-page .guest-occupancy-full { background: #626b78; border-color: #7a8492; }
+.guest-feature-page .guest-occupancy-unknown { background: #353b48; border-color: #596577; }
+
+.guest-feature-page .guest-evacuation-map {
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    border: 1px solid #39445a;
+    border-radius: 12px;
+}
+
+.guest-feature-page .guest-registration-prompt {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid #46536a;
+    border-radius: 14px;
+    background: #202635;
+}
+
+.guest-feature-page .guest-registration-prompt a,
+.guest-feature-page .guest-hotline-link {
+    align-self: flex-start;
+    color: #9dd9e3;
+    font-weight: 700;
+}

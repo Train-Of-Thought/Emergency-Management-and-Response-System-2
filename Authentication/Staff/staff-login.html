@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Sign In | EMRS</title>
+    <link rel="stylesheet" href="../../shared/css/global.css">
+    <link rel="stylesheet" href="staff-login.css">
+    <script src="staff-login.js" defer></script>
+</head>
+<body class="staff-login-page">
+    <header class="staff-login-header">
+        <a href="../../Landing/index.html" class="staff-brand"><span>E</span><strong>EMRS <small>Staff Portal</small></strong></a>
+        <a href="../Login/login.html">Resident sign in</a>
+    </header>
+    <main class="staff-login-main">
+        <section class="staff-login-card">
+            <p class="staff-eyebrow">AUTHORIZED PERSONNEL</p>
+            <h1>Staff Sign In</h1>
+            <p class="staff-description">Sign in using the mobile number and password linked to your approved EMRS staff account.</p>
+            <form id="staffLoginForm">
+                <label for="staffMobile">Mobile number</label>
+                <input type="tel" id="staffMobile" name="mobileNumber" inputmode="tel" autocomplete="username" placeholder="09XXXXXXXXX" required>
+                <label for="staffPassword">Password</label>
+                <input type="password" id="staffPassword" name="password" autocomplete="current-password" minlength="8" required>
+                <p id="staffLoginMessage" role="status" aria-live="polite"></p>
+                <button type="submit" id="staffLoginButton">Sign In</button>
+            </form>
+            <p class="staff-security-note">Access is restricted according to your assigned EMRS role.</p>
+            <p class="staff-security-note">Need staff access? <a href="staff-request.html?role=2">Request Personnel access</a> or <a href="staff-request.html?role=3">Request Dispatcher access</a>, or <a href="staff-request.html?role=5">Request Responder access</a>.</p>
+        </section>
+    </main>
+</body>
+</html>

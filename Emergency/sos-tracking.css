@@ -1,0 +1,124 @@
+/* ============================== SOS TRACKING PAGE ============================== */
+
+.sos-tracking-page {
+    min-height: 100vh;
+    background: #f2f5f8;
+    color: #1d344a;
+}
+
+.tracking-shell {
+    width: min(1120px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 22px 0 40px;
+}
+
+.tracking-header,
+.tracking-status-topline,
+.tracking-map-heading,
+.tracking-map-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tracking-header {
+    padding: 12px 0 22px;
+    border-bottom: 1px solid #dce4eb;
+}
+
+.tracking-brand {
+    display: flex;
+    flex-direction: column;
+    color: #102a43;
+    text-decoration: none;
+}
+
+.tracking-brand span { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+.tracking-brand small { color: #6b7e90; }
+.tracking-back-link { color: #1c6688; font-weight: 700; text-decoration: none; }
+
+.tracking-intro { padding: 28px 0 18px; }
+.tracking-eyebrow,
+.tracking-label { color: #687d90; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.tracking-intro h1 { margin: 6px 0; color: #102a43; font-size: clamp(25px, 4vw, 34px); }
+.tracking-intro p:last-child { max-width: 760px; margin: 8px 0 0; color: #62768a; line-height: 1.6; }
+
+.tracking-status-card,
+.tracking-map-card,
+.tracking-detail-card,
+.tracking-location-card {
+    margin-top: 16px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #dce4eb;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(16, 42, 67, .05);
+}
+
+.tracking-status-topline > div { display: flex; flex-direction: column; gap: 5px; }
+.tracking-status-topline strong { color: #102a43; font-size: 16px; overflow-wrap: anywhere; }
+.tracking-status-pill { padding: 7px 12px; border-radius: 999px; background: #e8eef3; color: #43596e; font-size: 12px; font-weight: 800; }
+.tracking-status-pill.is-active { background: #e1f3e9; color: #24734e; }
+.tracking-status-card > p { color: #586f83; line-height: 1.5; }
+
+.tracking-timeline { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tracking-timeline span { padding: 7px 10px; border-radius: 8px; background: #edf1f5; color: #718397; font-size: 11px; font-weight: 700; }
+.tracking-timeline span.is-complete { background: #e0f2e8; color: #26764f; }
+.tracking-timeline span.is-current { background: #dcecf7; color: #175b83; outline: 1px solid #a9cde2; }
+
+.tracking-map-heading h2,
+.tracking-location-card h2 { margin: 0; color: #102a43; font-size: 18px; }
+.tracking-map-heading p { margin: 5px 0 0; color: #6b7e90; font-size: 13px; }
+.tracking-map-heading button { padding: 9px 14px; border: 0; border-radius: 9px; background: #123c5a; color: #fff; font-weight: 700; }
+#trackingMap { width: 100%; height: 430px; margin-top: 16px; border-radius: 12px; background: #e8eef2; }
+.tracking-map-legend { justify-content: flex-start; margin-top: 12px; color: #607487; font-size: 12px; }
+.tracking-map-legend span { display: flex; align-items: center; gap: 6px; }
+.tracking-map-legend i { width: 10px; height: 10px; display: inline-block; border-radius: 50%; }
+.reporter-marker { background: #d94755; }
+.unit-marker { background: #2877b8; }
+.route-marker { width: 18px !important; height: 3px !important; border-radius: 0 !important; background: #277c63; }
+.tracking-attribution { margin: 9px 0 0; color: #8190a0; font-size: 10px; }
+
+.tracking-details-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+.tracking-detail-card { flex: 1 1 220px; }
+.tracking-detail-card strong { display: block; margin: 8px 0 4px; color: #102a43; font-size: 19px; overflow-wrap: anywhere; }
+.tracking-detail-card p,
+.tracking-location-card p { color: #667b8e; font-size: 13px; line-height: 1.5; }
+.tracking-location-card p { margin: 9px 0; }
+#trackingError { color: #a33b3b; }
+.tracking-footer { padding: 20px 2px; color: #6c7f90; font-size: 12px; line-height: 1.6; }
+
+
+/* ============================== CALLER CONFIRMATION ============================== */
+.tracking-confirmation-card {
+    margin: 22px 0;
+    padding: 22px;
+    border: 2px solid #c23a45;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 10px 28px rgba(16, 42, 67, 0.08);
+}
+.tracking-confirmation-card[hidden] { display: none; }
+.tracking-confirmation-card h2 { margin: 0 0 8px; color: #102a43; font-size: clamp(1.25rem, 3vw, 1.6rem); }
+.tracking-confirmation-card p { line-height: 1.6; }
+.tracking-confirmation-card label { display: block; margin: 16px 0 8px; font-weight: 700; }
+.tracking-confirmation-card textarea { width: 100%; min-height: 88px; padding: 12px; border: 1px solid #9aa9b7; border-radius: 10px; font: inherit; }
+.tracking-confirmation-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.tracking-confirmation-actions button { min-height: 48px; padding: 12px 18px; border: 0; border-radius: 10px; background: #102a43; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.tracking-confirmation-actions button:last-child { background: #a92e38; }
+.tracking-confirmation-actions button:disabled { opacity: .6; cursor: wait; }
+
+.tracking-history { display: flex; flex-direction: column; gap: 9px; margin: 16px 0 0; padding: 0 0 0 20px; }
+.tracking-history li { padding: 8px 10px; border-left: 3px solid #b7c8d6; background: #f6f8fa; }
+.tracking-history strong { display: block; color: #102a43; font-size: 13px; }
+.tracking-history time { display: block; margin-top: 3px; color: #6b7e90; font-size: 11px; }
+.tracking-history p { margin: 5px 0 0; color: #5c7083; font-size: 12px; }
+
+.tracking-timeline span.is-current { animation: trackingCurrentPulse 1.8s ease-in-out infinite; }
+@keyframes trackingCurrentPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(23, 91, 131, 0.10); }
+    50% { box-shadow: 0 0 0 5px rgba(23, 91, 131, 0.12); }
+}
+.reduced-motion .tracking-timeline span.is-current { animation: none; }

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Announcements | EMRS</title>
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="official-dashboard.css">
+    <script src="official-dashboard.js" defer></script>
+</head>
+<body class="official-page">
+    <header class="official-header">
+        <a class="official-brand" href="../Landing/index.html"><strong>EMRS</strong><span>Official Communications</span></a>
+        <div class="official-account"><span id="officialIdentity">Authorized Official</span><a href="../Authentication/Staff/change-password.html">Change Password</a><button id="officialLogout" type="button">Sign Out</button></div>
+    </header>
+    <main class="official-main">
+        <section class="official-intro">
+            <p class="eyebrow">AUTHORIZED PUBLIC INFORMATION</p>
+            <h1>Announcements Workspace</h1>
+            <p>Prepare official community and emergency announcements. Every submission is reviewed by the designated EMRS authority before publication.</p>
+            <div class="scope-notice" id="officialScope">Loading your approved publishing scope…</div>
+        </section>
+        <section class="official-grid">
+            <article class="official-panel">
+                <h2>Create an announcement</h2>
+                <p class="muted">Your publishing audience is assigned by your approved official appointment and cannot be changed here.</p>
+                <form id="announcementForm">
+                    <label for="announcementTitle">Announcement title</label>
+                    <input id="announcementTitle" maxlength="180" required>
+                    <label for="announcementCategory">Category</label>
+                    <select id="announcementCategory" required>
+                        <option value="Emergency Advisory">Emergency Advisory</option>
+                        <option value="Public Safety">Public Safety</option>
+                        <option value="Weather Update">Weather Update</option>
+                        <option value="Community Notice">Community Notice</option>
+                        <option value="Evacuation Notice">Evacuation Notice</option>
+                        <option value="Service Announcement">Service Announcement</option>
+                    </select>
+                    <label for="announcementPriority">Priority</label>
+                    <select id="announcementPriority">
+                        <option>Normal</option><option>Important</option><option>Urgent</option><option>Critical</option>
+                    </select>
+                    <label for="announcementBody">Announcement details</label>
+                    <textarea id="announcementBody" rows="8" maxlength="12000" required></textarea>
+                    <label for="announcementExpiry">Expiry date (optional)</label>
+                    <input id="announcementExpiry" type="datetime-local">
+                    <button class="primary-button" id="submitAnnouncement" type="submit">Submit for Approval</button>
+                    <p class="form-message" id="announcementMessage" role="status" aria-live="polite"></p>
+                </form>
+            </article>
+            <article class="official-panel">
+                <div class="panel-heading"><h2>My announcements</h2><button id="refreshAnnouncements" type="button">Refresh</button></div>
+                <div id="myAnnouncements" class="announcement-list"><p class="muted">Loading announcements…</p></div>
+            </article>
+        </section>
+        <p class="official-footnote">Published announcements are immutable. If an important correction is needed, submit a new announcement so the public record remains clear and auditable.</p>
+    </main>
+    <script src="../shared/js/session-monitor.js"></script>
+</body>
+</html>

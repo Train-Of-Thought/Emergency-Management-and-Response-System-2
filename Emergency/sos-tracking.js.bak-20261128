@@ -1,0 +1,334 @@
+/* ============================== SOS TRACKING CONFIGURATION ============================== */
+
+const TRACKING_API_BASE = window.EMRS_API_BASE_URL || 'http://127.0.0.1:3000';
+const trackingParams = new URLSearchParams(window.location.search);
+const trackingMode = trackingParams.get('mode') === 'guest' ? 'guest' : 'resident';
+let trackingReference = localStorage.getItem('emrs.guestSOSReference') || '';
+let trackingAccessToken = localStorage.getItem('emrs.guestSOSAccessToken') || '';
+let trackingAlertId = Number(localStorage.getItem('emrs.residentSOSAlertId')) || 0;
+let trackingCsrfToken = sessionStorage.getItem('emrs.csrfToken') || '';
+let trackingPollTimer = null;
+let reporterWatchId = null;
+let reporterLocationLastSentAt = 0;
+let reporterLocationErrorSentAt = 0;
+let trackingMap = null;
+let trackingMarkers = null;
+let trackingRoute = null;
+let lastRouteSignature = '';
+let routeRequestSequence = 0;
+let trackingFinished = false;
+let reporterSharingStarted = false;
+
+/* ============================== TRACKING REQUEST HELPERS ============================== */
+
+async function getTrackingCsrfToken() {
+    if (trackingCsrfToken) return trackingCsrfToken;
+    const response = await fetch(`${TRACKING_API_BASE}/api/csrf/token`, { credentials: 'include' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Unable to initialize secure tracking.');
+    trackingCsrfToken = data.csrfToken;
+    sessionStorage.setItem('emrs.csrfToken', trackingCsrfToken);
+    return trackingCsrfToken;
+}
+
+async function trackingRequest(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (options.body) headers['Content-Type'] = 'application/json';
+    if (options.method && options.method !== 'GET') headers['X-CSRF-Token'] = await getTrackingCsrfToken();
+    const response = await fetch(`${TRACKING_API_BASE}${path}`, { ...options, headers, credentials: 'include', cache: 'no-store' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Unable to retrieve emergency tracking information.');
+    return data;
+}
+
+function getTrackingAccessHeaders() {
+    return trackingMode === 'guest' ? { 'X-SOS-Access-Token': trackingAccessToken } : {};
+}
+
+async function getCurrentAlert() {
+    if (trackingMode === 'guest') {
+        if (!trackingReference || !trackingAccessToken) throw new Error('Guest tracking reference or private access key is missing from this browser.');
+        return trackingRequest(`/api/emergency-reports/guest-sos/${encodeURIComponent(trackingReference)}`, {
+            headers: getTrackingAccessHeaders()
+        });
+    }
+    if (!trackingAlertId) {
+        const current = await trackingRequest('/api/resident/sos/current');
+        if (!current.alert) throw new Error('No Resident SOS alert is available for tracking.');
+        trackingAlertId = Number(current.alert.alert_id);
+        localStorage.setItem('emrs.residentSOSAlertId', String(trackingAlertId));
+        return current;
+    }
+    return trackingRequest(`/api/resident/sos/${trackingAlertId}`);
+}
+
+async function sendReporterLocation(location) {
+    const path = trackingMode === 'guest'
+        ? `/api/emergency-reports/guest-sos/${encodeURIComponent(trackingReference)}/location`
+        : `/api/resident/sos/${trackingAlertId}/location`;
+    await trackingRequest(path, {
+        method: 'PATCH',
+        headers: getTrackingAccessHeaders(),
+        body: JSON.stringify(location)
+    });
+}
+
+/* ============================== REPORTER LOCATION SHARING ============================== */
+
+function startReporterLocationSharing() {
+    if (trackingFinished || reporterWatchId !== null) return;
+    if (!navigator.geolocation) {
+        document.getElementById('reporterLocationStatus').textContent = 'Reporter location: this browser does not support GPS sharing.';
+        return;
+    }
+
+    reporterWatchId = navigator.geolocation.watchPosition(async position => {
+        const now = Date.now();
+        if (now - reporterLocationLastSentAt < 8000) return;
+        reporterLocationLastSentAt = now;
+        const location = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            locationStatus: 'Available'
+        };
+        try {
+            await sendReporterLocation(location);
+            document.getElementById('reporterLocationStatus').textContent = `Reporter location: GPS updated at ${new Date().toLocaleTimeString()}.`;
+        } catch (error) {
+            document.getElementById('trackingError').textContent = error.message;
+        }
+    }, async error => {
+        const now = Date.now();
+        if (now - reporterLocationErrorSentAt < 60000) return;
+        reporterLocationErrorSentAt = now;
+        const locationStatus = error.code === error.PERMISSION_DENIED
+            ? 'Permission Denied'
+            : error.code === error.TIMEOUT ? 'Timed Out' : 'Unavailable';
+        document.getElementById('reporterLocationStatus').textContent = `Reporter location: ${locationStatus}. Showing the last recorded position, if available.`;
+        try { await sendReporterLocation({ latitude: null, longitude: null, locationStatus }); }
+        catch (updateError) { document.getElementById('trackingError').textContent = updateError.message; }
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+}
+
+function stopReporterLocationSharing() {
+    if (reporterWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(reporterWatchId);
+    reporterWatchId = null;
+}
+
+/* ============================== TRACKING MAP ============================== */
+
+function initializeTrackingMap() {
+    const element = document.getElementById('trackingMap');
+    if (!element || !window.L || trackingMap) return;
+    trackingMap = L.map(element, { zoomControl: true }).setView([10.2447, 123.7967], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(trackingMap);
+    trackingMarkers = L.layerGroup().addTo(trackingMap);
+}
+
+function isFreshLocation(updatedAt, maxAgeMs = 60000) {
+    if (!updatedAt) return false;
+    const timestamp = new Date(updatedAt).getTime();
+    const age = Date.now() - timestamp;
+    return Number.isFinite(timestamp) && age >= -30000 && age <= maxAgeMs;
+}
+
+async function updateTrackingMap(alert) {
+    const hasReporter = alert.location_status === 'Available' &&
+        Number.isFinite(Number(alert.latitude)) && Number.isFinite(Number(alert.longitude));
+    const activeUnit = ['Assigned', 'Acknowledged', 'En Route', 'On Scene'].includes(alert.dispatch_status);
+    const hasUnit = activeUnit && alert.unit_latitude !== null && alert.unit_latitude !== undefined &&
+        Number.isFinite(Number(alert.unit_latitude)) && Number.isFinite(Number(alert.unit_longitude));
+    const reporter = hasReporter ? { latitude: Number(alert.latitude), longitude: Number(alert.longitude) } : null;
+    const unit = hasUnit ? { latitude: Number(alert.unit_latitude), longitude: Number(alert.unit_longitude) } : null;
+    const reporterFresh = isFreshLocation(alert.reporter_location_updated_at);
+    const unitFresh = isFreshLocation(alert.unit_location_updated_at);
+
+    initializeTrackingMap();
+    if (!trackingMap || !trackingMarkers) {
+        const fallback = [];
+        if (reporter) fallback.push(`Reporter: ${reporter.latitude.toFixed(6)}, ${reporter.longitude.toFixed(6)}`);
+        if (unit) fallback.push(`Response unit: ${unit.latitude.toFixed(6)}, ${unit.longitude.toFixed(6)}`);
+        document.getElementById('trackingMap').textContent = fallback.join(' | ') || 'No GPS coordinates are available.';
+        document.getElementById('trackingMapMessage').textContent = 'Interactive map is unavailable. Available coordinates are listed instead.';
+        return;
+    }
+
+    trackingMarkers.clearLayers();
+    const bounds = [];
+    if (reporter) {
+        const point = [reporter.latitude, reporter.longitude];
+        L.circleMarker(point, { radius: 10, color: '#ffffff', weight: 3, fillColor: reporterFresh ? '#d94755' : '#8996a3', fillOpacity: 1 })
+            .bindPopup(reporterFresh ? 'Reporter current GPS location' : 'Reporter last known position (stale)').addTo(trackingMarkers);
+        bounds.push(point);
+    }
+    if (unit) {
+        const point = [unit.latitude, unit.longitude];
+        L.circleMarker(point, { radius: 9, color: '#ffffff', weight: 3, fillColor: unitFresh ? '#2877b8' : '#8996a3', fillOpacity: 1 })
+            .bindPopup(unitFresh ? `${alert.unit_code || 'Assigned response unit'} · Current GPS position` : `${alert.unit_code || 'Assigned response unit'} · Last known position (stale)`).addTo(trackingMarkers);
+        bounds.push(point);
+    }
+    if (bounds.length > 1) trackingMap.fitBounds(bounds, { padding: [35, 35], maxZoom: 16 });
+    else if (bounds.length === 1) trackingMap.setView(bounds[0], 16);
+    else trackingMap.setView([10.2447, 123.7967], 13);
+
+    if (!reporter) {
+        document.getElementById('trackingMapMessage').textContent = 'Reporter GPS is unavailable. The emergency report remains active.';
+        document.getElementById('trackingDistance').textContent = 'Not available';
+        document.getElementById('trackingEta').textContent = 'Not available';
+        document.getElementById('trackingEtaNote').textContent = 'A road route requires a valid reporter GPS position.';
+        if (trackingRoute) trackingMap.removeLayer(trackingRoute);
+        trackingRoute = null;
+        routeRequestSequence += 1;
+        lastRouteSignature = '';
+        return;
+    }
+    if (!unit) {
+        document.getElementById('trackingMapMessage').textContent = 'Waiting for Personnel to enable GPS sharing for the assigned response unit.';
+        document.getElementById('trackingDistance').textContent = 'Waiting for responder GPS';
+        document.getElementById('trackingEta').textContent = 'Not available yet';
+        document.getElementById('trackingEtaNote').textContent = 'ETA appears when a valid road route is available.';
+        if (trackingRoute) trackingMap.removeLayer(trackingRoute);
+        trackingRoute = null;
+        routeRequestSequence += 1;
+        lastRouteSignature = '';
+        return;
+    }
+    if (!reporterFresh || !unitFresh) {
+        const freshness = [!reporterFresh ? 'reporter' : '', !unitFresh ? 'response unit' : ''].filter(Boolean).join(' and ');
+        document.getElementById('trackingMapMessage').textContent = `Showing last known positions. The ${freshness} GPS update is stale; waiting for a fresh location before calculating the route.`;
+        document.getElementById('trackingDistance').textContent = 'Waiting for fresh GPS';
+        document.getElementById('trackingEta').textContent = 'Not available';
+        document.getElementById('trackingEtaNote').textContent = 'ETA is withheld when either location is stale.';
+        if (trackingRoute) trackingMap.removeLayer(trackingRoute);
+        trackingRoute = null;
+        routeRequestSequence += 1;
+        lastRouteSignature = '';
+        return;
+    }
+
+    document.getElementById('trackingMapMessage').textContent = 'Both GPS positions are current. Calculating the road route and estimated arrival time.';
+    const signature = `${unit.latitude.toFixed(5)},${unit.longitude.toFixed(5)}>${reporter.latitude.toFixed(5)},${reporter.longitude.toFixed(5)}`;
+    if (signature === lastRouteSignature && trackingRoute) return;
+    if (trackingRoute) trackingMap.removeLayer(trackingRoute);
+    trackingRoute = null;
+    lastRouteSignature = signature;
+    const requestId = ++routeRequestSequence;
+    try {
+        if (!window.EMRSRouteService) throw new Error('Road-routing service is unavailable in this browser session.');
+        const route = await window.EMRSRouteService.getDrivingRoute(unit, reporter);
+        if (requestId !== routeRequestSequence) return;
+        trackingRoute = L.polyline(route.coordinates, { color: '#277c63', weight: 5, opacity: 0.85 }).addTo(trackingMap);
+        trackingMap.fitBounds(trackingRoute.getBounds(), { padding: [35, 35], maxZoom: 16 });
+        const distanceKm = route.distanceMeters / 1000;
+        const durationMinutes = Math.max(1, Math.round(route.durationSeconds / 60));
+        const eta = new Date(Date.now() + route.durationSeconds * 1000);
+        document.getElementById('trackingDistance').textContent = `${distanceKm.toFixed(1)} km`;
+        document.getElementById('trackingEta').textContent = eta.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        document.getElementById('trackingEtaNote').textContent = `Approximately ${durationMinutes} minute(s), based on the current road route. Actual arrival may vary.`;
+        document.getElementById('trackingMapMessage').textContent = 'Current reporter and response-unit positions with a road route.';
+    } catch (error) {
+        if (requestId !== routeRequestSequence) return;
+        document.getElementById('trackingDistance').textContent = 'Not available';
+        document.getElementById('trackingEta').textContent = 'Not available';
+        document.getElementById('trackingEtaNote').textContent = error.message;
+        document.getElementById('trackingMapMessage').textContent = 'Both GPS positions are shown, but a road route could not be retrieved.';
+        lastRouteSignature = '';
+    }
+}
+
+/* ============================== RENDER TRACKING DETAILS ============================== */
+
+function renderTracking(alert) {
+    document.getElementById('trackingReference').textContent = alert.reference_number || 'Not available';
+    document.getElementById('trackingStatus').textContent = alert.alert_status || 'Pending';
+    document.getElementById('trackingStatus').classList.toggle('is-active', !['Completed', 'Closed'].includes(alert.alert_status));
+    document.getElementById('trackingMessage').textContent = ({
+        Pending: 'Your SOS has been received and is waiting for Dispatcher review.',
+        Acknowledged: 'The Dispatcher has acknowledged your alert and is coordinating a response unit.',
+        Assigned: 'A response unit has been assigned. Personnel must acknowledge and begin responding.',
+        'En Route': 'Your assigned response unit is travelling toward your reported location.',
+        'On Scene': 'Your assigned response unit has arrived at the reported location.',
+        Completed: 'The response has been completed. Live location sharing is stopping.',
+        Closed: 'The Dispatcher has closed this emergency alert.'
+    })[alert.alert_status] || 'Your emergency response is being coordinated.';
+
+    const statusOrder = ['Pending', 'Acknowledged', 'Assigned', 'En Route', 'On Scene', 'Completed'];
+    const currentIndex = statusOrder.indexOf(alert.alert_status);
+    document.querySelectorAll('#trackingTimeline span').forEach(element => {
+        const index = statusOrder.indexOf(element.dataset.status);
+        element.classList.toggle('is-complete', index >= 0 && currentIndex >= 0 && index < currentIndex);
+        element.classList.toggle('is-current', index === currentIndex);
+    });
+
+    document.getElementById('trackingUnit').textContent = alert.unit_code
+        ? `${alert.unit_code} · ${alert.unit_type || 'Response unit'} · ${alert.dispatch_status || alert.alert_status}`
+        : 'Not assigned yet';
+    const assignedPersonnel = Array.isArray(alert.assigned_personnel)
+        ? alert.assigned_personnel.map(person => `${person.display_name} · ${person.staff_type || 'Personnel'}`).join(', ')
+        : '';
+    document.getElementById('trackingPersonnel').textContent = alert.unit_code
+        ? assignedPersonnel || 'Assigned Personnel details are not available yet. The unit will share GPS when authorized Personnel enables it.'
+        : 'The Dispatcher will assign an available response unit after reviewing your SOS.';
+
+    const reporterTime = alert.reporter_location_updated_at ? new Date(alert.reporter_location_updated_at) : null;
+    const reporterStale = reporterTime && !isFreshLocation(alert.reporter_location_updated_at);
+    document.getElementById('reporterLocationStatus').textContent = alert.location_status === 'Available'
+        ? `Reporter GPS last updated: ${reporterTime ? reporterTime.toLocaleString() : 'Timestamp unavailable'}${reporterStale ? ' · STALE / LAST KNOWN POSITION' : ''}.`
+        : `Reporter GPS status: ${alert.location_status || 'Unavailable'}. The last recorded coordinates are not presented as current.`;
+
+    const unitTime = alert.unit_location_updated_at ? new Date(alert.unit_location_updated_at) : null;
+    const unitStale = unitTime && !isFreshLocation(alert.unit_location_updated_at);
+    document.getElementById('unitLocationStatus').textContent = alert.unit_location_updated_at
+        ? `Response unit GPS last updated: ${unitTime.toLocaleString()}${unitStale ? ' · STALE / LAST KNOWN POSITION' : ''}.`
+        : 'Response unit GPS: waiting for the assigned Personnel member to enable sharing.';
+
+    updateTrackingMap(alert);
+    if (['Completed', 'Closed'].includes(alert.alert_status)) {
+        trackingFinished = true;
+        stopReporterLocationSharing();
+        if (trackingPollTimer) clearInterval(trackingPollTimer);
+        trackingPollTimer = null;
+        if (trackingMode === 'guest') {
+            localStorage.removeItem('emrs.guestSOSReference');
+            localStorage.removeItem('emrs.guestSOSAccessToken');
+        }
+    }
+}
+
+/* ============================== REFRESH AND INITIALIZE ============================== */
+
+async function refreshTracking() {
+    try {
+        document.getElementById('trackingError').textContent = '';
+        const result = await getCurrentAlert();
+        if (!result.alert) throw new Error('No emergency tracking record was returned.');
+        renderTracking(result.alert);
+        if (!trackingFinished && !reporterSharingStarted && !['Completed', 'Closed'].includes(result.alert.alert_status)) {
+            reporterSharingStarted = true;
+            startReporterLocationSharing();
+        }
+    } catch (error) {
+        document.getElementById('trackingError').textContent = error.message;
+    }
+}
+
+function initializeTrackingPage() {
+    document.getElementById('trackingBackLink').href = trackingMode === 'guest'
+        ? '../Guest/guest-dashboard.html'
+        : '../Resident/resident-dashboard.html';
+    if (trackingMode === 'guest') {
+        if (!trackingReference || !trackingAccessToken) {
+            document.getElementById('trackingError').textContent = 'Guest tracking access is not saved in this browser. Return to the Guest Dashboard and enter your reference and access key.';
+        }
+    }
+
+    refreshTracking();
+    trackingPollTimer = setInterval(refreshTracking, 10000);
+}
+
+document.getElementById('trackingRefreshButton').addEventListener('click', refreshTracking);
+window.addEventListener('beforeunload', stopReporterLocationSharing);
+initializeTrackingPage();

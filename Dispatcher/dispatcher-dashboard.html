@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ============================== DOCUMENT SETTINGS ============================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173c61">
+    <title>Dispatcher Workspace | EMRS</title>
+
+    <!-- ============================== STYLESHEETS ============================== -->
+
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../shared/css/incident-map.css">
+    <link rel="stylesheet" href="dispatcher-dashboard.css">
+
+    <!-- ============================== PAGE SCRIPTS ============================== -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="../shared/js/incident-map.js" defer></script>
+    <script src="dispatcher-dashboard.js" defer></script>
+</head>
+
+<body class="dispatcher-page">
+
+    <!-- ============================== APPLICATION LAYOUT ============================== -->
+
+    <div class="dispatcher-layout">
+
+        <!-- ============================== SIDEBAR ============================== -->
+
+        <aside class="dispatcher-sidebar">
+
+            <a href="../Landing/index.html" class="dispatcher-brand">
+                <span class="dispatcher-brand-icon">E</span>
+                <span class="dispatcher-brand-text">
+                    <strong>EMRS</strong>
+                    <small>Emergency Operations Center</small>
+                </span>
+            </a>
+
+            <p class="dispatcher-sidebar-label">WORKSPACE</p>
+
+            <nav class="dispatcher-navigation" aria-label="Dispatcher navigation">
+
+                <a href="#dashboard" class="dispatcher-nav-link active" data-page="dashboard">
+                    <span class="dispatcher-nav-icon">▦</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#sos-desk" class="dispatcher-nav-link" data-page="sos-desk">
+                    <span class="dispatcher-nav-icon">!</span>
+                    <span>Emergency SOS Desk</span>
+                </a>
+
+                <a href="#incident-management" class="dispatcher-nav-link" data-page="incident-management">
+                    <span class="dispatcher-nav-icon">▤</span>
+                    <span>Incident Management</span>
+                </a>
+
+                <a href="#operations-map" class="dispatcher-nav-link" data-page="operations-map">
+                    <span class="dispatcher-nav-icon">⌖</span>
+                    <span>Operations Map</span>
+                </a>
+
+            </nav>
+
+            <div class="dispatcher-sidebar-status">
+                <span class="dispatcher-status-dot"></span>
+                <div>
+                    <strong>System Status</strong>
+                    <small>EMRS operations workspace</small>
+                </div>
+            </div>
+
+            <div class="dispatcher-sidebar-footer">
+                <span class="dispatcher-profile-mark">D</span>
+                <div class="dispatcher-profile-copy">
+                    <strong>Dispatcher</strong>
+                    <small>Authorized staff account</small>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ============================== MAIN APPLICATION ============================== -->
+
+        <div class="dispatcher-shell">
+
+            <!-- ============================== TOP BAR ============================== -->
+
+            <header class="dispatcher-topbar">
+
+                <div class="dispatcher-topbar-context">
+                    <span class="dispatcher-topbar-kicker">MINGLANILLA, CEBU</span>
+                    <strong>Emergency Management and Response System</strong>
+                </div>
+
+                <div class="dispatcher-user">
+                    <span class="dispatcher-session-status" id="dispatcherStatus">Checking session...</span>
+
+                    <a class="dispatcher-password-link" href="../Authentication/Staff/change-password.html">
+                        Change Password
+                    </a>
+
+                    <button id="logoutButton" type="button">Log Out</button>
+                </div>
+
+            </header>
+
+            <!-- ============================== PAGE CONTENT ============================== -->
+
+            <main class="dispatcher-main">
+
+                <!-- ================================================================ -->
+                <!-- DASHBOARD                                                       -->
+                <!-- ================================================================ -->
+
+                <section class="dispatcher-page-view active" data-view="dashboard" id="dashboard">
+
+                    <div class="dispatcher-heading">
+                        <div>
+                            <p class="eyebrow">EMERGENCY OPERATIONS</p>
+                            <h1>Dispatcher Dashboard</h1>
+                            <p>Monitor emergency activity and review the current operational workload.</p>
+                        </div>
+
+                        <button id="refreshButton" type="button">↻ Refresh Dashboard</button>
+                    </div>
+
+                    <div id="dispatcherMessage" class="dispatcher-message" role="status" aria-live="polite"></div>
+
+                    <!-- ============================== SUMMARY CARDS ============================== -->
+
+                    <section class="dispatcher-stats" aria-label="Dispatch summary">
+
+                        <article class="dispatcher-stat-card">
+                            <span class="dispatcher-stat-icon">▤</span>
+                            <small>Total Reports</small>
+                            <strong id="totalReports">—</strong>
+                            <span class="dispatcher-stat-note">All recorded reports</span>
+                        </article>
+
+                        <article class="dispatcher-stat-card">
+                            <span class="dispatcher-stat-icon red">!</span>
+                            <small>Pending Review</small>
+                            <strong id="pendingReports">—</strong>
+                            <span class="dispatcher-stat-note">Awaiting review</span>
+                        </article>
+
+                        <article class="dispatcher-stat-card">
+                            <span class="dispatcher-stat-icon orange">◷</span>
+                            <small>Under Assessment</small>
+                            <strong id="activeAssessments">—</strong>
+                            <span class="dispatcher-stat-note">Currently being assessed</span>
+                        </article>
+
+                        <article class="dispatcher-stat-card">
+                            <span class="dispatcher-stat-icon blue">⌖</span>
+                            <small>Dispatched</small>
+                            <strong id="dispatchedReports">—</strong>
+                            <span class="dispatcher-stat-note">Response resources assigned</span>
+                        </article>
+
+                        <article class="dispatcher-stat-card">
+                            <span class="dispatcher-stat-icon green">✓</span>
+                            <small>Resolved</small>
+                            <strong id="resolvedReports">—</strong>
+                            <span class="dispatcher-stat-note">Completed incidents</span>
+                        </article>
+
+                    </section>
+
+                    <!-- ============================== QUICK NAVIGATION ============================== -->
+
+                    <section class="dispatcher-quick-access">
+
+                        <div class="dispatcher-content-heading">
+                            <p class="eyebrow">WORKSPACE SHORTCUTS</p>
+                            <h2>Operational Workspaces</h2>
+                            <p>Open a dedicated workspace to perform dispatch operations.</p>
+                        </div>
+
+                        <div class="dispatcher-quick-grid">
+
+                            <button type="button" class="dispatcher-quick-card" data-open-page="sos-desk">
+                                <span class="dispatcher-quick-icon red">!</span>
+                                <strong>Emergency SOS Desk</strong>
+                                <small>Review incoming SOS alerts and coordinate urgent response.</small>
+                                <span class="dispatcher-quick-arrow">Open workspace →</span>
+                            </button>
+
+                            <button type="button" class="dispatcher-quick-card" data-open-page="incident-management">
+                                <span class="dispatcher-quick-icon blue">▤</span>
+                                <strong>Incident Management</strong>
+                                <small>Review reports, assess incidents, and assign response units.</small>
+                                <span class="dispatcher-quick-arrow">Open workspace →</span>
+                            </button>
+
+                            <button type="button" class="dispatcher-quick-card" data-open-page="operations-map">
+                                <span class="dispatcher-quick-icon green">⌖</span>
+                                <strong>Operations Map</strong>
+                                <small>Monitor emergency incident locations on the map.</small>
+                                <span class="dispatcher-quick-arrow">Open workspace →</span>
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- EMERGENCY SOS DESK                                               -->
+                <!-- ================================================================ -->
+
+                <section class="dispatcher-page-view" data-view="sos-desk" id="sos-desk">
+
+                    <div class="dispatcher-heading">
+                        <div>
+                            <p class="eyebrow">PRIORITY RESPONSE WORKSPACE</p>
+                            <h1>Emergency SOS Desk</h1>
+                            <p>Review urgent signals from residents and guests and coordinate the available SOS response actions.</p>
+                        </div>
+
+                        <button id="refreshSOSButton" type="button">↻ Refresh SOS Alerts</button>
+                    </div>
+
+                    <section class="dispatcher-sos-panel" aria-labelledby="sosQueueTitle">
+
+                        <div class="dispatcher-sos-heading">
+                            <div>
+                                <p class="eyebrow">INCOMING EMERGENCY SIGNALS</p>
+                                <h2 id="sosQueueTitle">Emergency SOS Alerts</h2>
+                                <p>Review alert details and available actions.</p>
+                            </div>
+                        </div>
+
+                        <div id="sosAlertList" class="sos-alert-list">
+                            <p class="empty-state">Loading resident SOS alerts...</p>
+                        </div>
+
+                    </section>
+
+                    <!-- ============================== SOS RESPONSE MAP ============================== -->
+
+                    <section class="dispatcher-map-panel" aria-labelledby="dispatcherSOSMapTitle">
+
+                        <div class="dispatcher-map-heading">
+                            <div>
+                                <p class="eyebrow">LIVE RESPONSE MONITORING</p>
+                                <h2 id="dispatcherSOSMapTitle">SOS and Responder Locations</h2>
+                                <p>Reported emergency positions and the latest GPS positions shared by assigned response resources.</p>
+                            </div>
+
+                            <button id="refreshSOSMapButton" type="button">Refresh SOS Map</button>
+                        </div>
+
+                        <div class="dispatcher-map-canvas-wrap">
+                            <div
+                                id="dispatcherSOSMap"
+                                class="emrs-map-canvas"
+                                aria-label="Map showing SOS locations and assigned responder positions">
+                            </div>
+
+                            <div id="dispatcherSOSMapStatus" class="emrs-map-status" role="status">
+                                Loading SOS and response-unit locations...
+                            </div>
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- INCIDENT MANAGEMENT                                              -->
+                <!-- ================================================================ -->
+
+                <section class="dispatcher-page-view" data-view="incident-management" id="incident-management">
+
+                    <div class="dispatcher-heading">
+                        <div>
+                            <p class="eyebrow">REPORT REVIEW AND COORDINATION</p>
+                            <h1>Incident Management</h1>
+                            <p>Review emergency reports, assess incidents, update permitted statuses, and assign response units.</p>
+                        </div>
+                    </div>
+
+                    <section class="dispatcher-workspace">
+
+                        <!-- ============================== REPORT QUEUE ============================== -->
+
+                        <section class="dispatcher-panel report-queue">
+
+                            <div class="panel-title">
+                                <div>
+                                    <p class="eyebrow">INCOMING REPORTS</p>
+                                    <h2>Emergency Report Queue</h2>
+                                    <p>Includes registered resident and guest submissions.</p>
+                                </div>
+
+                                <select id="statusFilter" aria-label="Filter reports by status">
+                                    <option value="">All reports</option>
+                                    <option>Pending</option>
+                                    <option>Under Assessment</option>
+                                    <option>Verified</option>
+                                    <option>Dispatched</option>
+                                    <option>Responding</option>
+                                    <option>On Scene</option>
+                                    <option>Resolved</option>
+                                    <option>False Alarm</option>
+                                    <option>Rejected</option>
+                                </select>
+                            </div>
+
+                            <div id="reportList" class="report-list">
+                                <p class="empty-state">Loading reports...</p>
+                            </div>
+
+                        </section>
+
+                        <!-- ============================== REPORT DETAILS ============================== -->
+
+                        <section class="dispatcher-panel report-details">
+
+                            <div class="panel-title">
+                                <div>
+                                    <p class="eyebrow">ASSESSMENT AND COORDINATION</p>
+                                    <h2>Report Details</h2>
+                                    <p>Select a report to review its history and available actions.</p>
+                                </div>
+                            </div>
+
+                            <div id="reportDetailContent" class="detail-empty">
+                                No report selected.
+                            </div>
+
+                        </section>
+
+                    </section>
+
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- OPERATIONS MAP                                                   -->
+                <!-- ================================================================ -->
+
+                <section class="dispatcher-page-view" data-view="operations-map" id="operations-map">
+
+                    <div class="dispatcher-heading">
+                        <div>
+                            <p class="eyebrow">SITUATIONAL AWARENESS</p>
+                            <h1>Operations Map</h1>
+                            <p>Monitor emergency incident locations with recorded GPS coordinates.</p>
+                        </div>
+
+                        <button id="refreshMapButton" type="button">↻ Refresh Map</button>
+                    </div>
+
+                    <section class="dispatcher-map-panel" aria-labelledby="dispatcherMapTitle">
+
+                        <div class="dispatcher-map-heading">
+                            <div>
+                                <p class="eyebrow">INCIDENT LOCATION MONITORING</p>
+                                <h2 id="dispatcherMapTitle">Emergency Incident Map</h2>
+                                <p>Emergency reports with available location data.</p>
+                            </div>
+                        </div>
+
+                        <div class="dispatcher-map-canvas-wrap">
+                            <div
+                                id="dispatcherIncidentMap"
+                                class="emrs-map-canvas"
+                                aria-label="Map showing emergency report locations">
+                            </div>
+
+                            <div id="dispatcherMapStatus" class="emrs-map-status" role="status">
+                                Loading incident locations...
+                            </div>
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- ============================== FOOTER ============================== -->
+
+                <footer class="dispatcher-footer">
+                    Emergency Management and Response System · Minglanilla, Cebu
+                </footer>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- ============================== WORKSPACE NAVIGATION ============================== -->
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const pageLinks = document.querySelectorAll('.dispatcher-nav-link[data-page]');
+        const pageViews = document.querySelectorAll('.dispatcher-page-view[data-view]');
+        const quickLinks = document.querySelectorAll('[data-open-page]');
+
+        function showPage(pageName) {
+            const target = document.querySelector(
+                '.dispatcher-page-view[data-view="' + pageName + '"]'
+            );
+
+            if (!target) return;
+
+            pageViews.forEach(page => {
+                const isActive = page.dataset.view === pageName;
+                page.classList.toggle('active', isActive);
+                page.hidden = !isActive;
+            });
+
+            pageLinks.forEach(link => {
+                const isActive = link.dataset.page === pageName;
+                link.classList.toggle('active', isActive);
+
+                if (isActive) {
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            });
+
+            history.replaceState(null, '', '#' + pageName);
+
+            window.dispatchEvent(new Event('resize'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        pageLinks.forEach(link => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                showPage(link.dataset.page);
+            });
+        });
+
+        quickLinks.forEach(button => {
+            button.addEventListener('click', () => {
+                showPage(button.dataset.openPage);
+            });
+        });
+
+        const initialPage = location.hash.replace('#', '');
+        const validInitialPage = Array.from(pageViews).some(
+            page => page.dataset.view === initialPage
+        );
+
+        showPage(validInitialPage ? initialPage : 'dashboard');
+    });
+    </script>
+
+    <script src="../shared/js/session-monitor.js"></script>
+
+</body>
+</html>

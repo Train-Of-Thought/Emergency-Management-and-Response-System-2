@@ -1,0 +1,18 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and logs
+node_modules/
+**/node_modules/
+npm-debug.log*
+*.log
+
+# Private identity documents and runtime uploads
+backend/storage/identity-documents/*
+!backend/storage/identity-documents/.gitkeep
+
+# Local operating-system and editor files
+.DS_Store
+Thumbs.db

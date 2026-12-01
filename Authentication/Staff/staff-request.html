@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Access Request | EMRS</title>
+    <link rel="stylesheet" href="../../shared/css/global.css">
+    <link rel="stylesheet" href="staff-login.css">
+    <script src="staff-request.js" defer></script>
+</head>
+<body class="staff-login-page">
+    <header class="staff-login-header">
+        <a href="../../Landing/index.html" class="staff-brand"><span>E</span><strong>EMRS <small>Staff Access Request</small></strong></a>
+        <a href="staff-login.html">Staff sign in</a>
+    </header>
+    <main class="staff-login-main">
+        <section class="staff-login-card">
+            <p class="staff-eyebrow">ACCOUNT APPLICATION</p>
+            <h1 id="requestHeading">Request Staff Access</h1>
+            <p class="staff-description">Submit your details. An Administrator must review the request and verify your mobile number before an account is created.</p>
+            <form id="staffRequestForm">
+                <label for="fullName">Full name</label>
+                <input type="text" id="fullName" maxlength="160" autocomplete="name" required>
+                <label for="mobileNumber">Mobile number</label>
+                <input type="tel" id="mobileNumber" inputmode="tel" placeholder="09XXXXXXXXX" autocomplete="tel" required>
+                <label for="staffType">Staff type / department</label>
+                <input type="text" id="staffType" maxlength="50" placeholder="e.g. Medical Response" required>
+                <div id="responderRequestFields" hidden>
+                    <label for="organizationName">Organization (optional)</label>
+                    <input type="text" id="organizationName" maxlength="160" placeholder="Agency / organization">
+                    <label for="qualifications">Qualifications / capabilities (optional)</label>
+                    <input type="text" id="qualifications" maxlength="1000" placeholder="Relevant response skills or certifications">
+                </div>
+                <label for="shift">Preferred shift (optional)</label>
+                <input type="text" id="shift" maxlength="50" placeholder="e.g. Day shift">
+                <label for="details">Additional information (optional)</label>
+                <input type="text" id="details" maxlength="500" placeholder="Relevant qualifications or notes">
+                <p id="requestMessage" role="status" aria-live="polite"></p>
+                <button type="submit" id="requestButton">Submit Access Request</button>
+            </form>
+            <p class="staff-security-note">Submitting a request does not grant system access. If approved, the Administrator will provide a temporary password.</p>
+        </section>
+    </main>
+</body>
+</html>

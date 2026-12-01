@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ============================== DOCUMENT SETTINGS ============================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#11141c">
+    <title>Resident Service | EMRS</title>
+
+    <!-- ============================== STYLESHEETS ============================== -->
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../../shared/css/global.css">
+    <link rel="stylesheet" href="../resident-dashboard.css">
+    <link rel="stylesheet" href="resident-feature.css">
+
+    <!-- ============================== PAGE SCRIPT ============================== -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="resident-feature.js" defer></script>
+</head>
+<body class="resident-feature-page">
+
+    <!-- ============================== RESIDENT FEATURE PAGE ============================== -->
+
+    <main class="resident-feature-main">
+        <header class="feature-page-topbar">
+            <a href="../resident-dashboard.html" class="feature-back-link" aria-label="Back to Resident Dashboard">←</a>
+            <a href="../resident-dashboard.html" class="resident-brand">
+                <span class="brand-symbol">E</span>
+                <span class="brand-information">
+                    <strong>EMRS</strong>
+                    <small>Resident Services</small>
+                </span>
+            </a>
+            <div class="feature-preference-controls">
+                <label for="dashboardLanguageSelect" data-i18n="language">Language</label>
+                <select id="dashboardLanguageSelect" class="dashboard-preference-select" aria-label="Dashboard language"><option value="en">English</option><option value="fil">Filipino</option><option value="ceb">Cebuano</option></select>
+                <button type="button" id="dashboardViewToggle" class="dashboard-view-toggle">Simplified View</button>
+            </div>
+            <span class="feature-account-label" data-i18n="residentAccount">RESIDENT</span>
+        </header>
+
+        <section class="feature-page-heading">
+            <p class="section-eyebrow">EMRS RESIDENT SERVICES</p>
+            <h1 id="featurePageTitle">Resident Service</h1>
+            <p id="featurePageDescription">Loading service information...</p>
+        </section>
+
+        <section class="feature-page-content" id="featurePageContent" aria-live="polite">
+            <p class="feature-loading">Loading...</p>
+        </section>
+
+        <footer class="resident-feature-footer">
+            <p>Emergency Management and Response System · Minglanilla, Cebu</p>
+            <p>For immediate danger, use Emergency SOS or the emergency report form.</p>
+        </footer>
+    </main>
+
+    <!-- ============================== MESSAGE DISPLAY ============================== -->
+
+    <div class="demo-toast" id="featureToast" role="status" aria-live="polite"></div>
+
+    <!-- ============================== BOTTOM APP NAVIGATION ============================== -->
+
+    <nav class="bottom-navigation" aria-label="Main navigation">
+        <a class="bottom-nav-item" href="../resident-dashboard.html" data-feature-nav="home">
+            <span aria-hidden="true">⌂</span>
+            <small>Home</small>
+        </a>
+        <a class="bottom-nav-item" href="resident-feature.html?feature=community-map" data-feature-nav="community">
+            <span aria-hidden="true">⌖</span>
+            <small>Community</small>
+        </a>
+        <a class="bottom-nav-item" href="resident-feature.html?feature=alerts" data-feature-nav="alerts">
+            <span aria-hidden="true">♧</span>
+            <small>Alerts</small>
+        </a>
+        <a class="bottom-nav-item" href="resident-feature.html?feature=profile" data-feature-nav="profile">
+            <span aria-hidden="true">♙</span>
+            <small>Profile</small>
+        </a>
+    </nav>
+
+    <script src="../../shared/js/dashboard-preferences.js"></script>
+    <script src="../../shared/js/session-monitor.js"></script>
+</body>
+</html>

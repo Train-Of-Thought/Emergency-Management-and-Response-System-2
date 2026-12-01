@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ============================== DOCUMENT SETTINGS ============================== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#11141c">
+    <title>Guest Dashboard | EMRS</title>
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="guest-dashboard.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="guest-dashboard.js" defer></script>
+</head>
+<body>
+    <main class="resident-dashboard" id="dashboardTop">
+        <div class="dashboard-screen-container" id="dashboardScreens">
+            <section class="dashboard-screen emergency-screen" id="guestHomeScreen" aria-label="Guest emergency dashboard">
+                <section class="sos-area" aria-labelledby="sosHeading">
+                    <button type="button" class="sos-button" id="guestSosButton" aria-label="Press and hold for three seconds to start emergency SOS countdown">
+                        <span class="sos-progress-ring" id="sosProgressRing" aria-hidden="true"></span>
+                        <span class="sos-symbol" aria-hidden="true">!</span>
+                        <span class="sos-title" id="sosHeading" data-i18n="sosTitle">EMERGENCY SOS</span>
+                        <span class="sos-subtitle" data-i18n="pressHold">PRESS AND HOLD</span>
+                        <span class="sos-hold-label" id="sosHoldLabel" data-i18n="holdThree">Hold for 3 seconds</span>
+                    </button>
+                    <p class="sos-instruction" id="guestSosInstruction">Send an emergency alert without creating an account. Location sharing requires your permission.</p>
+                </section>
+                <header class="top-bar">
+                    <a href="../Landing/index.html" class="resident-brand"><span class="brand-symbol">E</span><span class="brand-information"><strong>EMRS</strong><small data-i18n="guestDashboard">Guest Dashboard</small></span></a>
+                    <div class="top-bar-actions"><span class="connection-status"><span class="connection-dot"></span> Guest access</span><label class="dashboard-preference-label" for="dashboardLanguageSelect" data-i18n="language">Language</label>
+                    <select class="dashboard-preference-select" id="dashboardLanguageSelect" aria-label="Dashboard language"><option value="en">English</option><option value="fil">Filipino</option><option value="ceb">Cebuano</option></select>
+                    <button type="button" class="dashboard-view-toggle" id="dashboardViewToggle">Simplified View</button>
+                    <a class="logout-button" href="../Authentication/Register/register.html" data-i18n="createAccount">Create Account</a></div>
+                </header>
+                <section class="welcome-section"><div class="welcome-text"><p class="greeting">Welcome to</p><h1>EMRS Public Services</h1><p class="resident-location">Minglanilla, Cebu · Emergency information and assistance</p></div></section>
+                <section class="guest-public-highlights" aria-labelledby="guestPublicHeading">
+                    <div class="guest-public-highlights-heading">
+                        <div><p class="section-eyebrow">LIVE COMMUNITY INFORMATION</p><h2 id="guestPublicHeading">Public Announcements & Alerts</h2><p>Official advisories and safety updates available to everyone.</p></div>
+                        <a class="guest-announcements-link" href="guest-feature.html?feature=announcements">View all announcements</a>
+                    </div>
+                    <div id="guestPublicContent" class="guest-public-content"><p class="tracking-note">Loading public announcements...</p></div>
+                </section>
+                <button type="button" class="screen-switch-button" data-screen-target="guestServicesScreen"><span data-i18n="explorePublic">Explore Public Services</span><span aria-hidden="true">↓</span></button>
+            </section>
+
+            <section class="dashboard-screen services-screen" id="guestServicesScreen" aria-label="Public services">
+                <div class="services-screen-heading"><div><p class="section-eyebrow">PUBLIC EMERGENCY INFORMATION</p><h1 data-i18n="publicServices">Public Services</h1><p>These services are available without an EMRS account.</p></div><button type="button" class="screen-switch-button compact-switch" data-screen-target="guestHomeScreen">↑ Back to SOS</button></div>
+                <section class="feature-section"><div class="section-heading"><div><p class="section-eyebrow">QUICK ACCESS</p><h2 data-i18n="quickAccess">Quick Access</h2></div></div>
+                    <div class="feature-grid">
+                        <button type="button" class="feature-button" data-public-feature="announcements"><span class="feature-icon announcements-icon">▣</span><span class="feature-name">Public Announcements</span></button>
+                        <button type="button" class="feature-button" data-public-feature="evacuation"><span class="feature-icon evacuation-icon">⌂</span><span class="feature-name">Evacuation Centers</span></button>
+                        <button type="button" class="feature-button" data-public-feature="hotlines"><span class="feature-icon alerts-icon">☎</span><span class="feature-name">Emergency Hotlines</span></button>
+                        <a class="feature-button" href="../Emergency/emergency-report.html"><span class="feature-icon reports-icon">✚</span><span class="feature-name">Detailed Emergency Report</span></a>
+                    </div>
+                </section>
+                <section class="lower-content">
+                    <section class="report-card guest-public-info-card"><div class="report-header"><div><p class="section-eyebrow">PUBLIC INFORMATION</p><h2>Community Safety Information</h2><p>Browse current advisories, evacuation information, and emergency contacts.</p></div></div><a class="guest-announcements-link" href="guest-feature.html?feature=announcements">Open public announcements →</a></section>
+                    <a href="tel:0322730000" class="hotline-card"><span class="hotline-icon">☎</span><span class="hotline-information"><strong>Emergency Hotline</strong><span>(032) 273-0000 · 24/7 MDRRMO</span></span><span class="hotline-arrow">›</span></a>
+                </section>
+                <button type="button" class="sos-tracking-back-button" data-screen-target="guestHomeScreen">Back to Home</button>
+            </section>
+
+            <section class="dashboard-screen sos-tracking-screen" id="guestTrackingScreen" aria-label="Guest emergency tracking">
+                <div class="sos-tracking-heading"><p class="section-eyebrow">EMERGENCY RESPONSE</p><h1>Live SOS Tracking</h1><p>Use your private tracking reference and access key to follow your emergency response.</p></div>
+                <form id="guestTrackingAccessForm" class="detail-form">
+                    <label for="guestTrackingReferenceInput">Tracking reference</label>
+                    <input type="text" id="guestTrackingReferenceInput" autocomplete="off" placeholder="EMRS-SOS-YYYYMMDD-XXXXXXXX" required>
+                    <label for="guestTrackingTokenInput">Private access key</label>
+                    <input type="password" id="guestTrackingTokenInput" autocomplete="off" placeholder="Paste the private key provided after SOS submission" required>
+                    <button type="submit">Load Secure Tracking</button>
+                </form>
+                <section class="sos-tracking-card" aria-live="polite"><div class="sos-tracking-card-heading"><div><p class="section-eyebrow">YOUR SOS ALERT</p><h2 id="guestTrackingReference">No guest SOS submitted</h2></div><span class="sos-tracking-status" id="guestTrackingStatus">Waiting</span></div><p class="sos-tracking-message" id="guestTrackingMessage">Your response status will appear here after an SOS is submitted.</p><div class="sos-tracking-unit" id="guestTrackingUnit">No response unit assigned yet.</div></section>
+                <section class="sos-tracking-map-card"><div class="sos-tracking-map-heading"><div><h2>Response Location Map</h2><p id="guestMapStatus">Waiting for location updates.</p></div><button type="button" id="guestRefreshTracking">Refresh</button></div><div class="sos-tracking-map" id="guestTrackingMap" role="application" aria-label="Map showing reported emergency and assigned response unit"></div><p class="sos-tracking-updated">Red marker: reported emergency location · Blue marker: latest responder GPS position.</p><p class="sos-tracking-updated" id="guestTrackingUpdated">Responder location appears when Personnel shares GPS.</p></section>
+                <button type="button" class="sos-tracking-back-button" data-screen-target="guestHomeScreen">Back to Home</button>
+            </section>
+        </div>
+    </main>
+
+    <div class="sos-overlay" id="guestSosOverlay" role="dialog" aria-modal="true" aria-labelledby="guestCountdownTitle" hidden><div class="sos-dialog"><span class="countdown-icon">!</span><p class="section-eyebrow">EMERGENCY SOS</p><h2 id="guestCountdownTitle">Sending emergency alert</h2><p id="guestCountdownMessage" class="countdown-message">Your SOS alert will be sent in:</p><strong class="countdown-number" id="guestCountdownNumber">5</strong><div class="countdown-progress"><span id="guestCountdownProgress"></span></div><label for="guestSOSCategory">Emergency type (optional)</label><select id="guestSOSCategory"><option value="">Not sure / Skip for now</option></select><textarea id="guestSOSCategoryDescription" rows="2" maxlength="500" placeholder="Briefly describe the emergency" hidden></textarea><p id="guestCountdownLocation" class="countdown-location">Checking your location...</p><button type="button" class="cancel-sos-button" id="guestCancelSos">Cancel alert</button></div></div>
+    <nav class="bottom-navigation" aria-label="Main navigation">
+        <button type="button" class="bottom-nav-item active" data-screen-target="guestHomeScreen"><span>⌂</span><small data-i18n="home">Home</small></button>
+        <button type="button" class="bottom-nav-item" data-screen-target="guestTrackingScreen" id="guestTrackingNav"><span>⌖</span><small data-i18n="sosTrack">SOS Track</small></button>
+        <button type="button" class="bottom-nav-item" data-screen-target="guestServicesScreen"><span>⌖</span><small data-i18n="community">Community</small></button>
+        <button type="button" class="bottom-nav-item" data-public-feature="announcements"><span>♧</span><small data-i18n="alerts">Alerts</small></button>
+    </nav>
+    <script src="../shared/js/dashboard-preferences.js"></script>
+</body>
+</html>

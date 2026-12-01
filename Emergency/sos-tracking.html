@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102a43">
+    <title>Emergency Response Tracking | EMRS</title>
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="sos-tracking.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="../shared/js/emrs-routing.js" defer></script>
+    <script src="sos-tracking.js" defer></script>
+</head>
+<body class="sos-tracking-page">
+    <main class="tracking-shell">
+        <header class="tracking-header">
+            <a class="tracking-brand" href="../Landing/index.html"><span>EMRS</span><small>Emergency Response</small></a>
+            <a class="tracking-back-link" id="trackingBackLink" href="../Landing/index.html">Return to EMRS</a>
+        </header>
+
+        <section class="tracking-intro">
+            <p class="tracking-eyebrow">EMERGENCY RESPONSE</p>
+            <h1>Live Response Tracking</h1>
+            <p>Follow your emergency alert, the assigned response unit, and the latest available location updates.</p>
+        </section>
+
+        <section class="tracking-status-card" aria-live="polite">
+            <div class="tracking-status-topline">
+                <div>
+                    <span class="tracking-label">Emergency reference</span>
+                    <strong id="trackingReference">Loading...</strong>
+                </div>
+                <span class="tracking-status-pill" id="trackingStatus">Connecting</span>
+            </div>
+            <p id="trackingMessage">Connecting securely to EMRS...</p>
+            <div class="tracking-timeline" id="trackingTimeline" aria-label="Emergency response progress">
+                <span data-status="Pending">Received</span>
+                <span data-status="Acknowledged">Acknowledged</span>
+                <span data-status="Assigned">Assigned</span>
+                <span data-status="En Route">En Route</span>
+                <span data-status="On Scene">On Scene</span>
+                <span data-status="Awaiting Confirmation">Confirm Help</span>
+                <span data-status="Completed">Completed</span>
+            </div>
+            <ol class="tracking-history" id="trackingHistory" aria-label="Recorded emergency status history"></ol>
+        </section>
+
+        <section class="tracking-map-card">
+            <div class="tracking-map-heading">
+                <div>
+                    <h2>Reporter and Deployed Response Resources</h2>
+                    <p id="trackingMapMessage">Waiting for the latest location information.</p>
+                </div>
+                <button type="button" id="trackingRefreshButton">Refresh</button>
+            </div>
+            <div id="trackingMap" role="application" aria-label="Map showing the reporter and assigned response unit"></div>
+            <div class="tracking-map-legend">
+                <span><i class="reporter-marker"></i> Reporter</span>
+                <span><i class="unit-marker"></i> Response unit</span>
+                <span><i class="route-marker"></i> Road route</span>
+            </div>
+            <p class="tracking-attribution">Map data © OpenStreetMap contributors. Road route and ETA supplied by the configured OSRM routing service.</p>
+        </section>
+
+        <section class="tracking-details-grid">
+            <article class="tracking-detail-card">
+                <span class="tracking-label">Emergency type</span>
+                <strong id="trackingEmergencyType">Not specified</strong>
+            </article>
+            <article class="tracking-detail-card">
+                <span class="tracking-label">Assigned response unit</span>
+                <strong id="trackingUnit">Not assigned yet</strong>
+                <p id="trackingPersonnel">Personnel details are shown only when available and authorized.</p>
+                <span class="tracking-label">Lead and supporting Responders</span>
+                <p id="trackingResponders">No Responders have been deployed yet.</p>
+            </article>
+            <article class="tracking-detail-card">
+                <span class="tracking-label">Road distance</span>
+                <strong id="trackingDistance">Waiting for both locations</strong>
+                <p>Calculated along the road route, not straight-line distance.</p>
+            </article>
+            <article class="tracking-detail-card">
+                <span class="tracking-label">Estimated arrival</span>
+                <strong id="trackingEta">Not available yet</strong>
+                <p id="trackingEtaNote">ETA appears when a valid road route is available.</p>
+            </article>
+        </section>
+
+        <section class="tracking-confirmation-card" id="confirmationPanel" hidden aria-labelledby="confirmationTitle">
+            <h2 id="confirmationTitle">Did you receive the assistance you needed?</h2>
+            <p>Personnel has requested completion. Your answer determines whether this emergency can be marked completed.</p>
+            <label for="confirmationReason">If you still need assistance, please explain what is still needed.</label>
+            <textarea id="confirmationReason" rows="3" maxlength="1000" placeholder="Describe the help you still need..."></textarea>
+            <div class="tracking-confirmation-actions">
+                <button type="button" id="confirmAssistanceButton">Yes, I received assistance</button>
+                <button type="button" id="stillNeedHelpButton">No, I still need help</button>
+            </div>
+            <p id="confirmationMessage" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="tracking-location-card">
+            <h2>Location update status</h2>
+            <p id="reporterLocationStatus">Reporter location: waiting for permission and GPS.</p>
+            <p id="unitLocationStatus">Response unit location: waiting for Personnel GPS sharing.</p>
+            <p id="trackingError" role="status" aria-live="polite"></p>
+        </section>
+
+        <footer class="tracking-footer">
+            <p>Keep this page open to receive updates. If GPS or network service is unavailable, EMRS will clearly show the last known location instead of presenting it as live.</p>
+        </footer>
+    </main>
+</body>
+</html>

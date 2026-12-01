@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ============================== DOCUMENT SETTINGS ============================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173c61">
+    <title>Personnel Workspace | EMRS</title>
+
+    <!-- ============================== STYLESHEETS ============================== -->
+
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../shared/css/incident-map.css">
+    <link rel="stylesheet" href="personnel-dashboard.css">
+
+    <!-- ============================== PAGE SCRIPTS ============================== -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="../shared/js/incident-map.js" defer></script>
+    <script src="personnel-dashboard.js" defer></script>
+</head>
+
+<body class="personnel-page">
+
+    <!-- ============================== APPLICATION LAYOUT ============================== -->
+
+    <div class="dashboard-layout">
+
+        <!-- ============================== SIDEBAR ============================== -->
+
+        <aside class="sidebar">
+
+            <a href="../Landing/index.html" class="sidebar-brand">
+                <span class="brand-icon">+</span>
+
+                <span class="brand-text">
+                    <strong>EMRS</strong>
+                    <small>Emergency Operations Center</small>
+                </span>
+            </a>
+
+            <p class="sidebar-section-label">PERSONNEL WORKSPACE</p>
+
+            <!-- ============================== SIDEBAR NAVIGATION ============================== -->
+
+            <nav class="sidebar-navigation" aria-label="Personnel navigation">
+
+                <a href="#dashboard" class="nav-link active" data-page="dashboard">
+                    <span class="nav-icon">▦</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#assignments" class="nav-link" data-page="assignments">
+                    <span class="nav-icon">⚠</span>
+                    <span>My Assignments</span>
+                </a>
+
+                <a href="#incident-map" class="nav-link" data-page="incident-map">
+                    <span class="nav-icon">⌖</span>
+                    <span>Incident Map</span>
+                </a>
+
+                <a href="#my-unit" class="nav-link" data-page="my-unit">
+                    <span class="nav-icon">▣</span>
+                    <span>My Unit</span>
+                </a>
+
+                <a href="#my-profile" class="nav-link" data-page="my-profile">
+                    <span class="nav-icon">♙</span>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="#response-history" class="nav-link" data-page="response-history">
+                    <span class="nav-icon">◷</span>
+                    <span>Response History</span>
+                </a>
+
+            </nav>
+
+            <!-- ============================== SYSTEM STATUS ============================== -->
+
+            <div class="system-status">
+                <div class="system-status-heading">
+                    <span class="online-indicator"></span>
+
+                    <div>
+                        <strong>System Status</strong>
+                        <small>Assignment system</small>
+                    </div>
+                </div>
+
+                <p>Checking personnel assignment connection...</p>
+            </div>
+
+            <!-- ============================== SIDEBAR PROFILE ============================== -->
+
+            <div class="personnel-profile">
+                <div class="profile-avatar">EM</div>
+
+                <div class="profile-details">
+                    <strong>Personnel Account</strong>
+                    <small>Authorized staff account</small>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ============================== MAIN APPLICATION ============================== -->
+
+        <main class="dashboard-main">
+
+            <!-- ============================== TOP BAR ============================== -->
+
+            <header class="top-header">
+
+                <div class="header-title">
+                    <p class="header-kicker">MINGLANILLA, CEBU</p>
+                    <h1 id="personnelPageTitle">Dashboard</h1>
+                    <p id="personnelSubtitle">Your emergency response workspace</p>
+                </div>
+
+                <div class="header-actions">
+
+                    <form class="search-form" id="searchForm" role="search">
+                        <label for="reportSearch" class="search-symbol">⌕</label>
+
+                        <input
+                            type="search"
+                            id="reportSearch"
+                            placeholder="Search assignments..."
+                            autocomplete="off"
+                        >
+                    </form>
+
+                    <button
+                        type="button"
+                        class="icon-button notification-button"
+                        id="notificationButton"
+                        aria-label="View notifications"
+                        title="Notifications"
+                    >
+                        ♧
+                        <span class="notification-dot" hidden></span>
+                    </button>
+
+                    <a href="../Authentication/Staff/change-password.html" class="new-dispatch-button">
+                        Change Password
+                    </a>
+
+                    <button type="button" class="new-dispatch-button" id="personnelLogoutButton">
+                        Log Out
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- ============================== NOTIFICATION PANEL ============================== -->
+
+            <div class="personnel-notification-panel" id="personnelNotificationPanel" hidden>
+
+                <div class="personnel-notification-heading">
+                    <strong>Personnel Notifications</strong>
+                    <button type="button" id="closePersonnelNotifications">Close</button>
+                </div>
+
+                <div id="personnelNotificationList">
+                    <p class="empty-state">Loading notifications...</p>
+                </div>
+
+            </div>
+
+            <!-- ============================== PAGE CONTENT ============================== -->
+
+            <div class="dashboard-content">
+
+                <!-- ================================================================ -->
+                <!-- DASHBOARD                                                       -->
+                <!-- ================================================================ -->
+
+                <section class="personnel-page-view active" data-view="dashboard" id="personnel-dashboard">
+
+                    <div class="personnel-welcome">
+                        <div>
+                            <p class="section-eyebrow">PERSONNEL OVERVIEW</p>
+                            <h2>Command Overview</h2>
+                            <p>Monitor your current response workload and assignment progress.</p>
+                        </div>
+
+                        <span class="personnel-live-indicator">
+                            <i></i>
+                            Live assignment updates
+                        </span>
+                    </div>
+
+                    <!-- ============================== SUMMARY CARDS ============================== -->
+
+                    <section class="summary-cards" aria-label="Personnel summary">
+
+                        <article class="summary-card">
+                            <div class="summary-icon icon-red">⚠</div>
+
+                            <div class="summary-information">
+                                <strong>—</strong>
+                                <p>Active Assignments</p>
+                                <small>Assigned to your response unit</small>
+                            </div>
+                        </article>
+
+                        <article class="summary-card">
+                            <div class="summary-icon icon-blue">✓</div>
+
+                            <div class="summary-information">
+                                <strong>—</strong>
+                                <p>Completed Responses</p>
+                                <small>Successfully completed assignments</small>
+                            </div>
+                        </article>
+
+                        <article class="summary-card">
+                            <div class="summary-icon icon-green">⌖</div>
+
+                            <div class="summary-information">
+                                <strong>—</strong>
+                                <p>En Route</p>
+                                <small>Responding to incidents</small>
+                            </div>
+                        </article>
+
+                        <article class="summary-card">
+                            <div class="summary-icon icon-orange">◷</div>
+
+                            <div class="summary-information">
+                                <strong>—</strong>
+                                <p>On Scene</p>
+                                <small>At incident locations</small>
+                            </div>
+                        </article>
+
+                    </section>
+
+                    <!-- ============================== QUICK ACCESS ============================== -->
+
+                    <section class="personnel-quick-access">
+
+                        <div class="personnel-content-heading">
+                            <p class="section-eyebrow">YOUR WORKSPACE</p>
+                            <h2>Quick Access</h2>
+                            <p>Open a dedicated workspace to manage your assignments and response activities.</p>
+                        </div>
+
+                        <div class="personnel-quick-grid">
+
+                            <button type="button" class="personnel-quick-card" data-open-page="assignments">
+                                <span class="personnel-quick-icon red">⚠</span>
+                                <strong>My Assignments</strong>
+                                <small>Review active assignments and submit response updates.</small>
+                                <span class="personnel-quick-arrow">Open workspace →</span>
+                            </button>
+
+                            <button type="button" class="personnel-quick-card" data-open-page="incident-map">
+                                <span class="personnel-quick-icon blue">⌖</span>
+                                <strong>Incident Map</strong>
+                                <small>View assigned incident locations and map information.</small>
+                                <span class="personnel-quick-arrow">Open workspace →</span>
+                            </button>
+
+                            <button type="button" class="personnel-quick-card" data-open-page="my-unit">
+                                <span class="personnel-quick-icon green">▣</span>
+                                <strong>My Unit</strong>
+                                <small>Review your assigned response unit and availability.</small>
+                                <span class="personnel-quick-arrow">Open workspace →</span>
+                            </button>
+
+                            <button type="button" class="personnel-quick-card" data-open-page="response-history">
+                                <span class="personnel-quick-icon orange">◷</span>
+                                <strong>Response History</strong>
+                                <small>Review previously completed response assignments.</small>
+                                <span class="personnel-quick-arrow">Open workspace →</span>
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- MY ASSIGNMENTS                                                   -->
+                <!-- ================================================================ -->
+
+                <section class="personnel-page-view" data-view="assignments" id="active-reports">
+
+                    <div class="personnel-page-heading">
+                        <div>
+                            <p class="section-eyebrow">FIELD OPERATIONS</p>
+                            <h2>My Assignments</h2>
+                            <p>Review assigned incidents, respond to dispatch instructions, and submit field updates.</p>
+                        </div>
+
+                        <button type="button" class="secondary-button" id="sortQueueButton">
+                            Oldest first ↓
+                        </button>
+                    </div>
+
+                    <section class="panel queue-panel">
+
+                        <div class="panel-heading queue-heading">
+                            <div>
+                                <h2>Live Assignment Queue</h2>
+                                <p>Assignments associated with your response unit.</p>
+                            </div>
+
+                            <span class="queue-count">0</span>
+                        </div>
+
+                        <!-- Existing JavaScript creates the status filter here. -->
+
+                        <div class="queue-list" id="queueList">
+                            <p class="empty-state">Loading assignments from the EMRS database...</p>
+                        </div>
+
+                        <div class="queue-footer">
+                            <button type="button" id="viewAllReportsButton">
+                                View Assignment Information
+                            </button>
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- INCIDENT MAP                                                     -->
+                <!-- ================================================================ -->
+
+                <section class="personnel-page-view" data-view="incident-map" id="coverage">
+
+                    <div class="personnel-page-heading">
+                        <div>
+                            <p class="section-eyebrow">SITUATIONAL AWARENESS</p>
+                            <h2>Incident Map</h2>
+                            <p>View assigned incident locations with available GPS coordinates.</p>
+                        </div>
+
+                        <button type="button" class="secondary-button" id="mapViewButton">
+                            ↻ Refresh Map
+                        </button>
+                    </div>
+
+                    <section class="panel map-panel">
+
+                        <div class="panel-heading map-heading">
+                            <div>
+                                <h2>Assigned Incident Locations</h2>
+                                <p>Map information is based on assigned incidents and recorded coordinates.</p>
+                            </div>
+
+                            <span class="live-badge">
+                                <span></span>
+                                DATABASE
+                            </span>
+                        </div>
+
+                        <div class="incident-map" id="incidentMap">
+
+                            <div
+                                class="emrs-map-canvas"
+                                id="incidentMapCanvas"
+                                aria-label="Map showing assigned emergency incident locations">
+                            </div>
+
+                            <div class="emrs-map-status" id="incidentMapStatus" role="status">
+                                Loading incident locations...
+                            </div>
+
+                            <div class="map-legend">
+                                <span><i class="legend-red"></i>Critical</span>
+                                <span><i class="legend-orange"></i>High</span>
+                                <span><i class="legend-blue"></i>Other</span>
+                            </div>
+
+                            <div class="map-zoom-controls">
+                                <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+                                <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- MY UNIT                                                         -->
+                <!-- ================================================================ -->
+
+                <section class="personnel-page-view" data-view="my-unit" id="responders">
+
+                    <div class="personnel-page-heading">
+                        <div>
+                            <p class="section-eyebrow">RESPONSE RESOURCE INFORMATION</p>
+                            <h2>My Unit</h2>
+                            <p>Review the response unit associated with your personnel account.</p>
+                        </div>
+                    </div>
+
+                    <section class="panel personnel-unit-page">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Assigned Response Unit</h2>
+                                <p>Unit information provided by your EMRS assignment records.</p>
+                            </div>
+                        </div>
+
+                        <div class="unit-status-panel">
+                            <div class="unit-list personnel-unit-placeholder">
+                                <p>Loading assigned unit information...</p>
+                            </div>
+
+                            <div class="unit-availability-row">
+                                <strong>Unit Availability</strong>
+                                <span class="unit-availability" id="personnelUnitAvailability">
+                                    Loading availability...
+                                </span>
+                            </div>
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- MY PROFILE                                                       -->
+                <!-- ================================================================ -->
+
+                <section class="personnel-page-view" data-view="my-profile" id="personnel-profile">
+
+                    <div class="personnel-page-heading">
+                        <div>
+                            <p class="section-eyebrow">ACCOUNT INFORMATION</p>
+                            <h2>My Profile</h2>
+                            <p>Review the personnel profile associated with your authenticated account.</p>
+                        </div>
+                    </div>
+
+                    <section class="panel personnel-profile-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Personnel Information</h2>
+                                <p>Your account and personnel details.</p>
+                            </div>
+                        </div>
+
+                        <div id="personnelProfileDetails" class="personnel-profile-details">
+                            <p>Loading your Personnel profile...</p>
+                        </div>
+
+                    </section>
+
+                    <section class="panel personnel-account-security">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Account Security</h2>
+                                <p>Manage your account credentials.</p>
+                            </div>
+                        </div>
+
+                        <div class="personnel-security-content">
+                            <p>Keep your account credentials private and secure.</p>
+                            <a href="../Authentication/Staff/change-password.html" class="secondary-button">
+                                Change Password
+                            </a>
+                        </div>
+                    </section>
+
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- RESPONSE HISTORY                                                 -->
+                <!-- ================================================================ -->
+
+                <section class="personnel-page-view" data-view="response-history" id="personnel-history">
+
+                    <div class="personnel-page-heading">
+                        <div>
+                            <p class="section-eyebrow">PAST FIELD OPERATIONS</p>
+                            <h2>Response History</h2>
+                            <p>Review previously completed assignments handled by your response unit.</p>
+                        </div>
+
+                        <button type="button" class="secondary-button" id="refreshPersonnelHistory">
+                            ↻ Refresh History
+                        </button>
+                    </div>
+
+                    <section class="panel personnel-history-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Completed Responses</h2>
+                                <p>Historical response records available to your personnel account.</p>
+                            </div>
+                        </div>
+
+                        <div id="personnelHistoryList" class="personnel-history-list">
+                            <p class="empty-state">Loading completed responses...</p>
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- ============================== FOOTER ============================== -->
+
+                <footer class="personnel-footer">
+                    Emergency Management and Response System · Minglanilla, Cebu
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ============================== DEMONSTRATION MESSAGE ============================== -->
+
+    <div class="demo-toast" id="demoToast" role="status" aria-live="polite"></div>
+
+    <!-- ============================== WORKSPACE NAVIGATION ============================== -->
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const pageLinks = document.querySelectorAll('.nav-link[data-page]');
+        const pageViews = document.querySelectorAll('.personnel-page-view[data-view]');
+        const quickLinks = document.querySelectorAll('[data-open-page]');
+        const pageTitle = document.getElementById('personnelPageTitle');
+        const subtitle = document.getElementById('personnelSubtitle');
+
+        const pageInformation = {
+            dashboard: {
+                title: 'Dashboard',
+                subtitle: 'Your emergency response workspace'
+            },
+            assignments: {
+                title: 'My Assignments',
+                subtitle: 'Review and manage your assigned incidents'
+            },
+            'incident-map': {
+                title: 'Incident Map',
+                subtitle: 'Monitor assigned incident locations'
+            },
+            'my-unit': {
+                title: 'My Unit',
+                subtitle: 'Your assigned response resource'
+            },
+            'my-profile': {
+                title: 'My Profile',
+                subtitle: 'Your personnel account information'
+            },
+            'response-history': {
+                title: 'Response History',
+                subtitle: 'Review completed response assignments'
+            }
+        };
+
+        function showPage(pageName) {
+            const target = document.querySelector(
+                '.personnel-page-view[data-view="' + pageName + '"]'
+            );
+
+            if (!target) return;
+
+            pageViews.forEach(page => {
+                const isActive = page.dataset.view === pageName;
+                page.classList.toggle('active', isActive);
+                page.hidden = !isActive;
+            });
+
+            pageLinks.forEach(link => {
+                const isActive = link.dataset.page === pageName;
+                link.classList.toggle('active', isActive);
+
+                if (isActive) {
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            });
+
+            if (pageInformation[pageName]) {
+                pageTitle.textContent = pageInformation[pageName].title;
+                subtitle.textContent = pageInformation[pageName].subtitle;
+            }
+
+            history.replaceState(null, '', '#' + pageName);
+
+            window.dispatchEvent(new Event('resize'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        pageLinks.forEach(link => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                showPage(link.dataset.page);
+            });
+        });
+
+        quickLinks.forEach(button => {
+            button.addEventListener('click', () => {
+                showPage(button.dataset.openPage);
+            });
+        });
+
+        const initialPage = location.hash.replace('#', '');
+        const validInitialPage = Array.from(pageViews).some(
+            page => page.dataset.view === initialPage
+        );
+
+        showPage(validInitialPage ? initialPage : 'dashboard');
+    });
+    </script>
+
+    <script src="../shared/js/session-monitor.js"></script>
+
+</body>
+</html>

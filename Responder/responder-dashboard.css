@@ -1,0 +1,757 @@
+/* ============================== RESPONDER FIELD WORKSPACE ============================== */
+
+.responder-workspace {
+    min-height: 100vh;
+    background: #f1f5f9;
+    color: #1d344a;
+}
+
+.responder-shell {
+    width: min(100% - 32px, 1180px);
+    margin: 0 auto;
+    padding: 18px 0 42px;
+}
+
+/* ============================== HEADER ============================== */
+
+.responder-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 12px 0 18px;
+    border-bottom: 1px solid #dce5ed;
+}
+
+.responder-brand {
+    display: flex;
+    flex-direction: column;
+    color: #102a43;
+    text-decoration: none;
+}
+
+.responder-brand strong {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.responder-brand span {
+    color: #64798d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.responder-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.responder-header-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 13px;
+    border: 1px solid #dce5ed;
+    border-radius: 999px;
+    background: #fff;
+    color: #536b80;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.live-dot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+    background: #25865a;
+    box-shadow: 0 0 0 4px rgba(37, 134, 90, .12);
+}
+
+/* ============================== WELCOME ============================== */
+
+.responder-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-top: 22px;
+    padding: 28px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #102a43, #174b70);
+    box-shadow: 0 12px 30px rgba(16, 42, 67, .14);
+}
+
+.responder-welcome > div:first-child {
+    flex: 1 1 420px;
+}
+
+.responder-welcome .eyebrow {
+    color: #ffb8bf;
+}
+
+.responder-welcome h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(28px, 5vw, 39px);
+    font-weight: 850;
+    line-height: 1.2;
+}
+
+.responder-welcome p:last-child {
+    max-width: 690px;
+    margin: 12px 0 0;
+    color: #d7e5ef;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.eyebrow {
+    margin: 0 0 7px;
+    color: #b52d3b;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .13em;
+}
+
+.responder-welcome-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 220px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .09);
+}
+
+.responder-welcome-indicator-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 12px;
+    background: #b52d3b;
+    color: #fff;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.responder-welcome-indicator div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.responder-welcome-indicator strong {
+    color: #fff;
+    font-size: 13px;
+}
+
+.responder-welcome-indicator span:last-child {
+    color: #d7e5ef;
+    font-size: 11px;
+}
+
+/* ============================== SECTION HEADINGS ============================== */
+
+.responder-section {
+    margin-top: 30px;
+}
+
+.responder-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 15px;
+}
+
+.responder-section-heading h2 {
+    margin: 0;
+    color: #102a43;
+    font-size: clamp(22px, 4vw, 27px);
+    font-weight: 850;
+}
+
+.responder-section-heading p:last-child {
+    margin: 7px 0 0;
+    color: #687e91;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.responder-refresh-indicator {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border: 1px solid #dce5ed;
+    border-radius: 999px;
+    background: #fff;
+    color: #526b80;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* ============================== ALERT ============================== */
+
+.responder-alert {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid #b8d5e8;
+    border-left: 5px solid #2877b8;
+    border-radius: 11px;
+    background: #edf7fd;
+    color: #174e70;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.responder-alert[hidden] {
+    display: none;
+}
+
+/* ============================== ASSIGNMENT CARDS ============================== */
+
+.responder-assignments {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.responder-card,
+.responder-empty {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #dce5ed;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 42, 67, .055);
+}
+
+.responder-card {
+    border-top: 4px solid #b52d3b;
+}
+
+.responder-card h2 {
+    margin: 0;
+    color: #102a43;
+    font-size: clamp(18px, 3vw, 22px);
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.responder-card > p {
+    margin: 9px 0 0;
+    color: #61778b;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.responder-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.responder-meta span {
+    padding: 7px 10px;
+    border: 1px solid #e1e8ee;
+    border-radius: 999px;
+    background: #f2f6f9;
+    color: #3c566c;
+    font-size: 11px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+/* ============================== MAP PANEL ============================== */
+
+.responder-map-panel {
+    margin-top: 19px;
+    overflow: hidden;
+    border: 1px solid #dce5ed;
+    border-radius: 15px;
+    background: #f8fafc;
+}
+
+.responder-map-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px 16px;
+    border-bottom: 1px solid #e1e8ee;
+    background: #fff;
+}
+
+.responder-map-heading h3 {
+    margin: 0;
+    color: #102a43;
+    font-size: 15px;
+    font-weight: 850;
+}
+
+.responder-map-heading p {
+    margin: 4px 0 0;
+    color: #6b8092;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.responder-map-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #edf8f1;
+    color: #24754c;
+    font-size: 10px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.responder-map-canvas {
+    width: 100%;
+    height: 390px;
+    min-height: 300px;
+    background: #e8eef2;
+    z-index: 1;
+}
+
+.responder-map-status {
+    padding: 11px 14px;
+    border-top: 1px solid #e1e8ee;
+    background: #fff;
+    color: #526b80;
+    font-size: 11px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.responder-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    padding: 12px 14px;
+    border-top: 1px solid #e1e8ee;
+    background: #fff;
+}
+
+.responder-map-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #526b80;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.responder-map-legend-dot {
+    width: 11px;
+    height: 11px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(16, 42, 67, .2);
+}
+
+.responder-map-legend-dot.caller {
+    background: #c83243;
+}
+
+.responder-map-legend-dot.responder {
+    background: #218653;
+}
+
+.responder-map-legend-line {
+    width: 19px;
+    height: 4px;
+    border-radius: 4px;
+    background: #2877b8;
+}
+
+.responder-map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 14px 14px;
+    background: #fff;
+}
+
+.responder-map-actions button {
+    min-height: 39px;
+    padding: 8px 12px;
+    border: 1px solid #cbd8e2;
+    border-radius: 8px;
+    background: #f5f8fa;
+    color: #174e70;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.responder-map-actions button:hover {
+    background: #eaf2f7;
+}
+
+/* ============================== MAP MARKERS ============================== */
+
+.responder-map-marker-wrapper {
+    background: transparent;
+    border: 0;
+}
+
+.responder-map-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    box-shadow: 0 3px 10px rgba(16, 42, 67, .35);
+}
+
+.responder-map-marker-caller {
+    background: #c83243;
+}
+
+.responder-map-marker-responder {
+    background: #218653;
+}
+
+.responder-map-popup {
+    min-width: 150px;
+    color: #34495c;
+}
+
+.responder-map-popup strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #102a43;
+    font-size: 13px;
+}
+
+.responder-map-popup p {
+    margin: 4px 0;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* ============================== ACTION BUTTONS ============================== */
+
+.responder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.responder-actions button {
+    flex: 1 1 190px;
+    min-height: 47px;
+    padding: 11px 15px;
+    border: 0;
+    border-radius: 10px;
+    background: #123c5a;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: background .15s ease, transform .15s ease;
+}
+
+.responder-actions button:hover {
+    background: #1a557d;
+}
+
+.responder-actions button:active {
+    transform: translateY(1px);
+}
+
+.responder-actions button.danger {
+    background: #b52d3b;
+}
+
+.responder-actions button.danger:hover {
+    background: #982432;
+}
+
+.responder-actions button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+/* ============================== NAVIGATION LINK ============================== */
+
+.responder-navigation-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    margin-top: 13px;
+    padding: 8px 12px;
+    border: 1px solid #c9dce9;
+    border-radius: 9px;
+    background: #eef6fb;
+    color: #174e70;
+    font-size: 12px;
+    font-weight: 850;
+    text-decoration: none;
+}
+
+.responder-navigation-link:hover {
+    background: #e0eff8;
+    text-decoration: underline;
+}
+
+/* ============================== FIELD REPORT FORM ============================== */
+
+.responder-report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 17px;
+    padding: 16px;
+    border: 1px solid #e0e8ee;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.responder-report-form::before {
+    content: "SEND FIELD UPDATE";
+    color: #174e70;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.responder-report-form select,
+.responder-report-form textarea {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 12px;
+    border: 1px solid #bac8d4;
+    border-radius: 9px;
+    background: #fff;
+    color: #1d344a;
+    font: inherit;
+    font-size: 13px;
+}
+
+.responder-report-form textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.responder-report-form button {
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: #b52d3b;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 850;
+    cursor: pointer;
+}
+
+.responder-report-form button:hover {
+    background: #982432;
+}
+
+.responder-report-form button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+/* ============================== COMMUNICATION HISTORY ============================== */
+
+.responder-communication-details {
+    margin-top: 17px;
+    padding: 14px;
+    border: 1px solid #e0e8ee;
+    border-radius: 11px;
+    background: #fbfcfd;
+}
+
+.responder-communication-details summary {
+    color: #174e70;
+    font-size: 12px;
+    font-weight: 850;
+    cursor: pointer;
+}
+
+.responder-communication-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 12px;
+    color: #687e91;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.responder-communication-list article {
+    padding: 12px;
+    border: 1px solid #e1e8ee;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.responder-communication-list strong {
+    color: #102a43;
+    font-size: 12px;
+}
+
+.responder-communication-list p {
+    margin: 6px 0;
+    color: #526b80;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.responder-communication-list small {
+    color: #778b9c;
+    font-size: 10px;
+}
+
+/* ============================== EMPTY STATE ============================== */
+
+.responder-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 20px;
+    text-align: center;
+}
+
+.responder-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: #edf3f7;
+    color: #174e70;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.responder-empty strong {
+    color: #102a43;
+    font-size: 16px;
+}
+
+.responder-empty p {
+    margin: 7px 0 0;
+    color: #687e91;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* ============================== FOOTER ============================== */
+
+.responder-footer {
+    margin-top: 30px;
+    padding: 18px 0 0;
+    border-top: 1px solid #dce5ed;
+    color: #6a7e90;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.responder-footer strong {
+    color: #174e70;
+    font-size: 12px;
+}
+
+.responder-footer p {
+    margin: 7px 0 0;
+}
+
+.responder-footer-note {
+    color: #8797a5;
+}
+
+/* ============================== LEAFLET ============================== */
+
+.leaflet-container {
+    font: inherit;
+}
+
+.leaflet-control-attribution {
+    font-size: 9px !important;
+}
+
+/* ============================== SMALL SCREEN SUPPORT ============================== */
+
+@media (max-width: 650px) {
+    .responder-shell {
+        width: min(100% - 22px, 1180px);
+        padding-top: 10px;
+    }
+
+    .responder-welcome {
+        padding: 21px;
+        border-radius: 15px;
+    }
+
+    .responder-welcome-indicator {
+        width: 100%;
+    }
+
+    .responder-card,
+    .responder-empty {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .responder-map-canvas {
+        height: 330px;
+        min-height: 280px;
+    }
+
+    .responder-map-heading {
+        align-items: flex-start;
+    }
+
+    .responder-actions {
+        flex-direction: column;
+    }
+
+    .responder-actions button {
+        flex-basis: auto;
+        width: 100%;
+        min-height: 49px;
+    }
+
+    .responder-map-actions button {
+        flex: 1 1 130px;
+    }
+
+    .responder-section-heading {
+        align-items: flex-start;
+    }
+}

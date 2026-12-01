@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#11141c">
+    <title>Guest Public Service | EMRS</title>
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="../Resident/resident-dashboard.css">
+    <link rel="stylesheet" href="../Resident/features/resident-feature.css">
+    <link rel="stylesheet" href="guest-dashboard.css">
+    <link rel="stylesheet" href="guest-feature.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="guest-feature.js" defer></script>
+</head>
+<body class="resident-feature-page guest-feature-page">
+    <main class="resident-feature-main">
+        <header class="feature-page-topbar">
+            <a href="guest-dashboard.html" class="feature-back-link" aria-label="Back to Guest Dashboard">←</a>
+            <a href="guest-dashboard.html" class="resident-brand"><span class="brand-symbol">E</span><span class="brand-information"><strong>EMRS</strong><small data-i18n="guestDashboard">Guest Dashboard</small></span></a>
+            <div class="feature-preference-controls">
+                <label for="dashboardLanguageSelect" data-i18n="language">Language</label>
+                <select id="dashboardLanguageSelect" class="dashboard-preference-select" aria-label="Dashboard language"><option value="en">English</option><option value="fil">Filipino</option><option value="ceb">Cebuano</option></select>
+                <button type="button" id="dashboardViewToggle" class="dashboard-view-toggle">Simplified View</button>
+            </div>
+            <span class="feature-account-label">GUEST</span>
+        </header>
+        <section class="feature-page-heading">
+            <p class="section-eyebrow">EMRS PUBLIC SERVICES</p>
+            <h1 id="guestFeatureTitle">Public Service</h1>
+            <p id="guestFeatureDescription">Loading public information...</p>
+        </section>
+        <section class="feature-page-content" id="guestFeatureContent" aria-live="polite"><p class="feature-loading">Loading...</p></section>
+        <footer class="resident-feature-footer"><p>Emergency Management and Response System · Minglanilla, Cebu</p><p>For immediate danger, use Emergency SOS or call (032) 273-0000.</p></footer>
+    </main>
+    <div class="demo-toast" id="guestFeatureToast" role="status" aria-live="polite"></div>
+    <nav class="bottom-navigation" aria-label="Main navigation">
+        <a class="bottom-nav-item" href="guest-dashboard.html"><span>⌂</span><small data-i18n="home">Home</small></a>
+        <a class="bottom-nav-item" href="guest-dashboard.html?screen=tracking"><span>⌖</span><small data-i18n="sosTrack">SOS Track</small></a>
+        <a class="bottom-nav-item" href="guest-dashboard.html?screen=services"><span>⌖</span><small data-i18n="community">Community</small></a>
+        <a class="bottom-nav-item active" href="guest-feature.html?feature=announcements"><span>♧</span><small data-i18n="alerts">Alerts</small></a>
+        <a class="bottom-nav-item" href="guest-feature.html?feature=restricted&name=Personal%20Profile"><span>♙</span><small data-i18n="profile">Profile</small></a>
+    </nav>
+    <script src="../shared/js/dashboard-preferences.js"></script>
+</body>
+</html>

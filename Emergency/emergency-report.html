@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Report | EMRS</title>
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="emergency-report.css">
+</head>
+<body>
+    <header class="emergency-header">
+        <a href="../Landing/index.html" class="brand-mark"><span class="brand-icon">E</span><span><strong>EMRS</strong><small>Minglanilla, Cebu</small></span></a>
+        <a class="back-link" href="../Landing/index.html">Back to Home</a>
+    </header>
+
+    <main class="emergency-container">
+        <section class="emergency-intro">
+            <p class="eyebrow">PUBLIC EMERGENCY REPORTING</p>
+            <h1>Report an Emergency</h1>
+            <p>Provide the incident details and location so the Dispatcher can review the report.</p>
+            <div class="notice"><strong>No account required.</strong> Anyone may submit an emergency report. Do not delay contacting the appropriate emergency services when immediate help is needed.</div>
+        </section>
+
+        <form id="emergencyReportForm" class="report-form">
+            <div class="form-heading"><h2>Incident Information</h2><p>Fields marked with * are required.</p></div>
+            <div class="form-grid">
+                <label>Incident category *<select id="categoryId" name="categoryId" required><option value="">Loading categories...</option></select></label>
+                <label>Barangay *<select id="barangayId" name="barangayId" required><option value="">Loading barangays...</option></select></label>
+                <label class="full-width">Specific location / address *<input id="address" name="address" maxlength="255" required placeholder="Street, sitio, purok, house number, or nearby area"></label>
+                <label class="full-width">Landmark (optional)<input id="landmark" name="landmark" maxlength="255" placeholder="Nearby school, store, building, or other landmark"></label>
+                <label class="full-width">What happened? *<textarea id="description" name="description" rows="5" maxlength="5000" required placeholder="Describe the emergency, people involved, visible hazards, and other important details."></textarea></label>
+                <label>When did it happen?<input id="incidentDateTime" name="incidentDateTime" type="datetime-local"></label>
+            </div>
+            <p class="privacy-note">Your report will be recorded as a guest report unless you are signed in to a resident account. The Dispatcher is responsible for reviewing and assessing submitted reports.</p>
+            <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+            <div class="form-actions"><a href="../Landing/index.html" class="cancel-button">Cancel</a><button type="submit" id="submitReportButton" class="submit-button">Submit Emergency Report</button></div>
+        </form>
+        <section id="confirmationPanel" class="confirmation-panel" hidden>
+            <div class="confirmation-icon">✓</div><h2>Report Submitted</h2>
+            <p id="confirmationMessage">Your report has been recorded.</p>
+            <div class="reference-box"><small>REFERENCE NUMBER</small><strong id="referenceNumber"></strong></div>
+            <p class="reference-reminder">Keep this reference number. It may be used when following up about this report.</p>
+            <a href="../Landing/index.html" class="submit-button return-button">Return to Home</a>
+        </section>
+        <p class="disclaimer">EMRS is an academic project prototype. Submitting a report here does not automatically contact emergency responders.</p>
+    </main>
+    <script src="emergency-report.js"></script>
+</body>
+</html>
