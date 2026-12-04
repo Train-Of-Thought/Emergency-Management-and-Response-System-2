@@ -762,22 +762,23 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 9px 18px;
-    margin-left: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 8px;
-    background: transparent;
-    color: #ffffff;
+    min-height: 40px;
+    padding: 9px 16px;
+    border: 1px solid #cbd8e2;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #174e70;
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 800;
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .responder-logout-button:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: #ffffff;
+    background: #b52d3b;
+    border-color: #b52d3b;
+    color: #ffffff;
 }
 
 .responder-logout-button:disabled {
@@ -786,6 +787,6 @@
 }
 
 .responder-logout-button:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid #174e70;
     outline-offset: 3px;
 }
