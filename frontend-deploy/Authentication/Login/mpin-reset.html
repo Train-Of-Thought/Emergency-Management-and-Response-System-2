@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset MPIN | EMRS</title>
+    <link rel="stylesheet" href="../../shared/css/global.css">
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="mpin-reset.css">
+    <script src="mpin-reset.js" defer></script>
+<script src="/shared/js/api-config.js"></script>
+</head>
+<body class="login-page">
+    <header class="auth-header">
+        <a href="../../Landing/index.html" class="auth-brand"><span class="brand-icon">+</span><span class="brand-text"><strong>EMRS</strong><small>Emergency Management and Response System</small></span></a>
+        <div class="header-content"><h1>Reset Your MPIN</h1><p>Verify your registered mobile number to create a new four-digit MPIN.</p></div>
+    </header>
+    <main class="page-content">
+        <form id="mpinResetForm" class="login-card">
+            <label for="resetMobile">Registered mobile number</label>
+            <input type="tel" id="resetMobile" inputmode="tel" autocomplete="tel" placeholder="09XXXXXXXXX" required>
+            <button type="button" id="requestResetCode" class="primary-button">Send Verification Code</button>
+            <label for="resetOtp">Six-digit verification code</label>
+            <input type="text" id="resetOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter code" required>
+            <label for="newMpin">New four-digit MPIN</label>
+            <input type="password" id="newMpin" inputmode="numeric" maxlength="4" autocomplete="new-password" required>
+            <label for="confirmMpin">Confirm new MPIN</label>
+            <input type="password" id="confirmMpin" inputmode="numeric" maxlength="4" autocomplete="new-password" required>
+            <p id="resetMessage" class="form-message" role="status" aria-live="polite"></p>
+            <button type="submit" id="resetMpinButton" class="primary-button">Reset MPIN</button>
+            <a class="reset-back-link" href="login.html">Back to Resident Sign In</a>
+        </form>
+    </main>
+</body>
+</html>

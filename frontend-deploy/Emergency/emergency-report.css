@@ -1,0 +1,300 @@
+/* ============================== PAGE LAYOUT ============================== */
+
+body {
+    min-height: 100vh;
+    background: #f3f7f9;
+}
+
+.emergency-header {
+    min-height: 76px;
+    padding: 14px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #173c61;
+    color: #ffffff;
+}
+
+.brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #c94c4c;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.brand-mark strong,
+.brand-mark small {
+    display: block;
+}
+
+.brand-mark small {
+    color: #dce8ef;
+    font-size: 11px;
+}
+
+.back-link {
+    color: #ffffff;
+    font-size: 14px;
+}
+
+/* ============================== MAIN CONTENT ============================== */
+
+.emergency-container {
+    width: 90%;
+    max-width: 850px;
+    margin: 42px auto;
+}
+
+.emergency-intro {
+    margin-bottom: 24px;
+}
+
+.eyebrow {
+    margin-bottom: 8px;
+    color: #c94c4c;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.emergency-intro h1 {
+    margin-bottom: 8px;
+    color: #173c61;
+    font-size: 34px;
+}
+
+.emergency-intro > p:last-of-type {
+    color: #5b6d7d;
+}
+
+.notice {
+    margin-top: 18px;
+    padding: 15px 18px;
+    border-left: 4px solid #c94c4c;
+    border-radius: 7px;
+    background: #fff1f1;
+    color: #594040;
+    font-size: 13px;
+}
+
+/* ============================== REPORT FORM ============================== */
+
+.report-form,
+.confirmation-panel {
+    padding: 30px;
+    border: 1px solid #e0e8ed;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(23, 60, 97, 0.07);
+}
+
+.form-heading {
+    margin-bottom: 24px;
+}
+
+.form-heading h2 {
+    color: #173c61;
+    font-size: 21px;
+}
+
+.form-heading p,
+.privacy-note {
+    color: #71808d;
+    font-size: 12px;
+}
+
+.form-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.form-grid label {
+    flex: 1 1 45%;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #34495c;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.form-grid .full-width {
+    flex-basis: 100%;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    border: 1px solid #d5dfe6;
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: #24364b;
+    font: inherit;
+    font-weight: normal;
+}
+
+.form-grid textarea {
+    resize: vertical;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.form-grid textarea:focus {
+    border-color: #299aab;
+    box-shadow: 0 0 0 3px rgba(41, 154, 171, 0.12);
+}
+
+.privacy-note {
+    margin-top: 20px;
+    line-height: 1.6;
+}
+
+.form-message {
+    min-height: 22px;
+    margin-top: 12px;
+    color: #b52f36;
+    font-size: 13px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.cancel-button,
+.submit-button {
+    min-height: 44px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.cancel-button {
+    border: 1px solid #d5dfe6;
+    color: #536575;
+}
+
+.submit-button {
+    background: #c94c4c;
+    color: #ffffff;
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* ============================== SUBMISSION CONFIRMATION ============================== */
+
+.confirmation-panel {
+    text-align: center;
+}
+
+.confirmation-icon {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e4f5ed;
+    color: #238653;
+    font-size: 28px;
+}
+
+.confirmation-panel h2 {
+    margin-bottom: 8px;
+    color: #173c61;
+}
+
+.reference-box {
+    margin: 22px auto 12px;
+    padding: 15px;
+    border: 1px dashed #299aab;
+    border-radius: 8px;
+    background: #f2fafb;
+}
+
+.reference-box small,
+.reference-box strong {
+    display: block;
+}
+
+.reference-box small {
+    color: #607789;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.reference-box strong {
+    margin-top: 5px;
+    color: #173c61;
+    font-size: 22px;
+}
+
+.reference-reminder,
+.disclaimer {
+    color: #71808d;
+    font-size: 12px;
+}
+
+.return-button {
+    margin-top: 20px;
+}
+
+.disclaimer {
+    margin: 18px 0 30px;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    .emergency-container {
+        width: 92%;
+        margin: 28px auto;
+    }
+
+    .emergency-intro h1 {
+        font-size: 28px;
+    }
+
+    .report-form,
+    .confirmation-panel {
+        padding: 20px;
+    }
+
+    .form-grid label {
+        flex-basis: 100%;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+}

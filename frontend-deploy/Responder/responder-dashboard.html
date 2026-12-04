@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102a43">
+
+    <title>Responder Field Workspace | EMRS</title>
+
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="../shared/css/incident-map.css">
+    <link rel="stylesheet" href="responder-dashboard.css">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        crossorigin=""
+    >
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        defer
+    ></script>
+
+    <script src="responder-dashboard.js" defer></script>
+<script src="/shared/js/api-config.js"></script>
+</head>
+
+<body class="responder-workspace">
+
+    <main class="responder-shell">
+
+        <!-- ============================== HEADER ============================== -->
+
+        <header class="responder-header">
+
+            <a href="../Landing/index.html" class="responder-brand">
+                <strong>EMRS</strong>
+                <span>Responder Field Workspace</span>
+            </a>
+
+            <div class="responder-header-right">
+                <div class="responder-header-status">
+                    <span class="live-dot"></span>
+                    <span id="connectionStatus">Connecting...</span>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- ============================== WELCOME ============================== -->
+
+        <section class="responder-welcome">
+
+            <div>
+                <p class="eyebrow">FIELD OPERATIONS</p>
+
+                <h1>Responder Dashboard</h1>
+
+                <p>
+                    Manage your assigned deployments, monitor emergency
+                    locations, share your GPS position, and keep Personnel
+                    informed of your response progress.
+                </p>
+            </div>
+
+            <div class="responder-welcome-indicator">
+                <span class="responder-welcome-indicator-icon">!</span>
+                <div>
+                    <strong>Emergency Response</strong>
+                    <span>Field operations workspace</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ============================== ALERT ============================== -->
+
+        <section
+            class="responder-alert"
+            id="responderAlert"
+            role="status"
+            aria-live="polite"
+            hidden
+        ></section>
+
+        <!-- ============================== DEPLOYMENTS ============================== -->
+
+        <section class="responder-section">
+
+            <div class="responder-section-heading">
+                <div>
+                    <p class="eyebrow">YOUR FIELD OPERATIONS</p>
+                    <h2>My Deployments</h2>
+                    <p>
+                        View your assigned emergencies and manage your
+                        response activities.
+                    </p>
+                </div>
+
+                <div class="responder-refresh-indicator">
+                    <span class="live-dot"></span>
+                    Live updates
+                </div>
+            </div>
+
+            <div
+                class="responder-assignments"
+                id="responderAssignments"
+                aria-live="polite"
+            >
+                <article class="responder-empty">
+                    <span class="responder-empty-icon">...</span>
+                    <strong>Loading your deployments</strong>
+                    <p>Please wait while EMRS retrieves your assignments.</p>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- ============================== FOOTER ============================== -->
+
+        <footer class="responder-footer">
+
+            <strong>EMRS Field Operations</strong>
+
+            <p>
+                Location is shared only for an active deployment and only
+                after you enable GPS sharing. Stop sharing when your
+                deployment is formally completed or handed off.
+            </p>
+
+            <p class="responder-footer-note">
+                Map information depends on available GPS data and network
+                connectivity. Always follow official emergency response
+                instructions.
+            </p>
+
+        </footer>
+
+    </main>
+
+    <script src="../shared/js/session-monitor.js"></script>
+
+</body>
+</html>

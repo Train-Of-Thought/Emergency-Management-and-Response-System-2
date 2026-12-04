@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ==================== DOCUMENT SETTINGS ==================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Dashboard | EMRS</title>
+
+    <!-- ==================== STYLESHEETS ==================== -->
+
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="admin-dashboard.css">
+
+    <!-- ==================== PAGE SCRIPT ==================== -->
+
+    <script src="admin-dashboard.js" defer></script>
+<script src="/shared/js/api-config.js"></script>
+<script src="/shared/js/api-config.js"></script>
+</head>
+<body class="admin-page">
+
+    <!-- ==================== TOP BAR ==================== -->
+
+    <header class="admin-topbar">
+
+        <a href="../Landing/index.html" class="admin-brand">
+            <span class="admin-brand-icon">E</span>
+            <span class="admin-brand-text">
+                <strong>EMRS</strong>
+                <small>Administration</small>
+            </span>
+        </a>
+
+        <!-- ==================== TAB NAVIGATION ==================== -->
+
+        <nav class="admin-tabs" aria-label="Administrator sections">
+            <button type="button" class="admin-tab active" data-view="overview">Overview</button>
+            <button type="button" class="admin-tab" data-view="residents">Residents</button>
+            <button type="button" class="admin-tab" data-view="personnel">Personnel</button>
+            <button type="button" class="admin-tab" data-view="response-units">Response Units</button>
+            <button type="button" class="admin-tab" data-view="categories">Emergency Types</button>
+            <button type="button" class="admin-tab" data-view="dispatchers">Dispatchers</button>
+            <a class="admin-tab" href="official-publishers.html">Official Publishers</a>
+            <button type="button" class="admin-tab" data-view="verification">
+                Identity Verification
+                <span class="tab-count" id="verificationTabCount">0</span>
+            </button>
+            <button type="button" class="admin-tab" data-view="requests">
+                Registration Requests
+                <span class="tab-count" id="requestsTabCount">0</span>
+            </button>
+            <button type="button" class="admin-tab" data-view="settings">System Settings</button>
+            <button type="button" class="admin-tab" data-view="logs">Activity Logs</button>
+        </nav>
+
+        <div class="admin-user">
+            <span class="admin-user-avatar">AD</span>
+            <span class="admin-user-text">
+                <strong>System Administrator</strong>
+                <small>Sample account</small>
+            </span>
+            <a href="../Authentication/Staff/change-password.html" class="admin-signout">Change Password</a>
+            <button type="button" id="adminLogoutButton" class="admin-signout">Sign Out</button>
+        </div>
+
+    </header>
+
+    <!-- ==================== PROTOTYPE NOTICE ==================== -->
+
+    <div class="prototype-notice" id="adminConnectionNotice">
+        <strong>Administrator Portal</strong>
+        <span>Manage accounts, review identity verification, and approve staff registration requests. Individual emergency reports are restricted to Dispatchers.</span>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+
+    <main class="admin-main">
+
+        <!-- ==================== OVERVIEW VIEW ==================== -->
+
+        <section class="admin-view active" id="view-overview">
+
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">ADMINISTRATOR</p>
+                    <h1>System Overview</h1>
+                    <p class="view-description">Accounts, verification, and a high-level look at system activity in Minglanilla, Cebu.</p>
+                </div>
+            </div>
+
+            <!-- ==================== ACCOUNT STATISTICS ==================== -->
+
+            <div class="stat-cards" id="accountStats"></div>
+
+            <div class="overview-columns">
+
+                <!-- ==================== LEFT COLUMN ==================== -->
+
+                <div class="overview-column overview-column-main">
+
+                    <!-- ==================== NEEDS ATTENTION ==================== -->
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <h2>Needs Your Attention</h2>
+                            <span class="panel-note">Pending administrative decisions</span>
+                        </div>
+
+                        <div class="attention-list" id="attentionList"></div>
+                    </article>
+
+                    <!-- ==================== RECENT ADMINISTRATIVE ACTIVITY ==================== -->
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <h2>Recent Administrative Activity</h2>
+                            <button type="button" class="link-button" data-goto="logs">View all logs</button>
+                        </div>
+
+                        <div class="log-list" id="recentActivity"></div>
+                    </article>
+
+                </div>
+
+                <!-- ==================== RIGHT COLUMN ==================== -->
+
+                <div class="overview-column overview-column-side">
+
+                    <!-- ==================== OPERATIONAL SNAPSHOT ==================== -->
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <h2>Operational Snapshot</h2>
+                            <span class="panel-note">Totals only</span>
+                        </div>
+
+                        <div class="snapshot-numbers" id="snapshotNumbers"></div>
+
+                        <h3 class="panel-subheading">Reports by category</h3>
+                        <div class="category-bars" id="categoryBars"></div>
+
+                        <p class="restriction-note">
+                            Aggregated counts only. Individual emergency reports, incident locations, and dispatching are handled by Dispatchers and are not available to Administrators.
+                        </p>
+                    </article>
+
+                    <!-- ==================== SYSTEM STATUS ==================== -->
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <h2>System Status</h2>
+                        </div>
+
+                        <ul class="status-list">
+                            <li><span class="status-dot status-dot-ok"></span><span>Web application</span><em>Prototype</em></li>
+                            <li><span class="status-dot status-dot-idle"></span><span>Database</span><em>Not connected</em></li>
+                            <li><span class="status-dot status-dot-idle"></span><span>SMS / OTP service</span><em>Not connected</em></li>
+                            <li><span class="status-dot status-dot-idle"></span><span>Document storage</span><em>Not connected</em></li>
+                        </ul>
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ==================== RESIDENTS VIEW ==================== -->
+
+        <section class="admin-view" id="view-residents">
+
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">ACCOUNT MANAGEMENT</p>
+                    <h1>Residents</h1>
+                    <p class="view-description">Residents get basic access right after registering. Account status and identity verification are tracked separately.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input type="search" id="residentSearch" class="toolbar-search" placeholder="Search by name, ID, or barangay" autocomplete="off">
+
+                <select id="residentStatusFilter" class="toolbar-select" aria-label="Filter by account status">
+                    <option value="all">All account statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Suspended">Suspended</option>
+                </select>
+
+                <select id="residentVerificationFilter" class="toolbar-select" aria-label="Filter by verification status">
+                    <option value="all">All verification statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+
+            <div class="record-list" id="residentList"></div>
+
+        </section>
+
+        <!-- ==================== PERSONNEL VIEW ==================== -->
+
+        <section class="admin-view" id="view-personnel">
+
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">ACCOUNT MANAGEMENT</p>
+                    <h1>Emergency Personnel</h1>
+                    <p class="view-description">Create accounts directly, or approve requests under Registration Requests.</p>
+                </div>
+
+                <button type="button" class="button button-primary" data-create="Personnel">+ Create Personnel Account</button>
+            </div>
+
+            <div class="record-list" id="personnelList"></div>
+
+        </section>
+
+        <!-- ==================== RESPONSE UNIT MANAGEMENT VIEW ==================== -->
+
+        <section class="admin-view" id="view-response-units">
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">EMERGENCY OPERATIONS</p>
+                    <h1>Response Unit Management</h1>
+                    <p class="view-description">Create and maintain response units, assign active Personnel members, and control availability.</p>
+                </div>
+                <button type="button" class="button button-primary" id="createResponseUnitButton">+ Create Response Unit</button>
+            </div>
+
+            <div class="unit-management-notice">
+                <strong>Availability rules</strong>
+                <p>Available units can be dispatched. Deployed status is controlled automatically by active assignments. Offline units are excluded from Dispatcher assignment options.</p>
+            </div>
+
+            <h2 class="list-title">Response units</h2>
+            <div class="admin-response-unit-list" id="responseUnitList">
+                <p class="empty-state">Loading response units...</p>
+            </div>
+
+            <h2 class="list-title">Personnel without a unit</h2>
+            <div class="record-list" id="unassignedPersonnelList">
+                <p class="empty-state">Loading available Personnel accounts...</p>
+            </div>
+        </section>
+
+        <!-- ==================== EMERGENCY TYPE MANAGEMENT VIEW ==================== -->
+        <section class="admin-view" id="view-categories">
+            <div class="view-heading"><div><p class="section-label">INCIDENT CLASSIFICATION</p><h1>Emergency Types</h1><p class="view-description">Manage the database-backed categories available during SOS submission and emergency reporting. Deactivate categories instead of deleting historical classifications.</p></div></div>
+            <form id="createCategoryForm" class="admin-inline-form">
+                <label>Category name<input name="categoryName" maxlength="100" required placeholder="e.g. Rescue"></label>
+                <label>Description<input name="description" maxlength="2000" placeholder="Short description"></label>
+                <button type="submit" class="button button-primary">Add Emergency Type</button>
+            </form>
+            <div class="record-list" id="incidentCategoryList"></div>
+        </section>
+
+        <!-- ==================== DISPATCHERS VIEW ==================== -->
+
+        <section class="admin-view" id="view-dispatchers">
+
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">ACCOUNT MANAGEMENT</p>
+                    <h1>Dispatchers</h1>
+                    <p class="view-description">Create accounts directly, or approve requests under Registration Requests.</p>
+                </div>
+
+                <button type="button" class="button button-primary" data-create="Dispatcher">+ Create Dispatcher Account</button>
+                <button type="button" class="button button-primary" data-create="Responder">+ Create Responder Account</button>
+            </div>
+
+            <div class="record-list" id="dispatcherList"></div>
+            <h2>Responders</h2>
+            <p class="view-description">Manage field responder accounts and their affiliations.</p>
+            <div class="record-list" id="responderList"></div>
+
+        </section>
+
+        <!-- ==================== IDENTITY VERIFICATION VIEW ==================== -->
+
+        <section class="admin-view" id="view-verification">
+
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">RESIDENT VERIFICATION</p>
+                    <h1>Identity Verification</h1>
+                    <p class="view-description">Review identification documents submitted by residents. Residents can still report emergencies while verification is pending.</p>
+                </div>
+            </div>
+
+            <h2 class="list-title">Awaiting review</h2>
+            <div class="record-list" id="verificationPendingList"></div>
+
+            <h2 class="list-title">Already reviewed</h2>
+            <div class="record-list" id="verificationReviewedList"></div>
+
+        </section>
+
+        <!-- ==================== REGISTRATION REQUESTS VIEW ==================== -->
+
+        <section class="admin-view" id="view-requests">
+
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">APPROVALS</p>
+                    <h1>Registration Requests</h1>
+                    <p class="view-description">Personnel and Dispatcher accounts that were requested instead of created directly.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <select id="requestTypeFilter" class="toolbar-select" aria-label="Filter by request type">
+                    <option value="all">All requests</option>
+                    <option value="Personnel">Personnel</option>
+                    <option value="Dispatcher">Dispatcher</option>
+                </select>
+            </div>
+
+            <h2 class="list-title">Pending</h2>
+            <div class="record-list" id="requestPendingList"></div>
+
+            <h2 class="list-title">Decided</h2>
+            <div class="record-list" id="requestDecidedList"></div>
+
+        </section>
+
+        <!-- ==================== SYSTEM SETTINGS VIEW ==================== -->
+
+        <section class="admin-view" id="view-settings">
+
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">CONFIGURATION</p>
+                    <h1>System Settings</h1>
+                    <p class="view-description">General account and administrative settings. Persistent settings are not available in the supplied database schema.</p>
+                </div>
+            </div>
+
+            <div class="settings-columns">
+
+                <article class="panel settings-panel">
+                    <div class="panel-heading">
+                        <h2>Account Settings</h2>
+                    </div>
+                    <p class="settings-schema-notice">These controls are currently read-only because the supplied database schema does not include a persistent system-settings table.</p>
+
+                    <label class="setting-row">
+                        <span class="setting-text">
+                            <strong>Allow resident self-registration</strong>
+                            <small>Residents can create their own account.</small>
+                        </span>
+                        <input type="checkbox" id="settingSelfRegistration" checked disabled>
+                    </label>
+
+                    <label class="setting-row">
+                        <span class="setting-text">
+                            <strong>Ask residents to submit an ID</strong>
+                            <small>Show the identity verification prompt after registration.</small>
+                        </span>
+                        <input type="checkbox" id="settingAskId" checked disabled>
+                    </label>
+
+                    <label class="setting-row">
+                        <span class="setting-text">
+                            <strong>Accept personnel and dispatcher requests</strong>
+                            <small>Allow registration requests to be submitted for approval.</small>
+                        </span>
+                        <input type="checkbox" id="settingAcceptRequests" checked disabled>
+                    </label>
+
+                    <label class="setting-row setting-row-locked">
+                        <span class="setting-text">
+                            <strong>Emergency reporting while unverified</strong>
+                            <small>Always allowed. Reports from unverified residents may be flagged for extra review by Dispatchers.</small>
+                        </span>
+                        <input type="checkbox" checked disabled>
+                    </label>
+
+                    <div class="setting-row">
+                        <span class="setting-text">
+                            <strong>Maximum MPIN attempts</strong>
+                            <small>Before an account is temporarily locked.</small>
+                        </span>
+                        <select id="settingMpinAttempts" class="toolbar-select" disabled>
+                            <option value="3">3 attempts</option>
+                            <option value="5" selected>5 attempts</option>
+                            <option value="10">10 attempts</option>
+                        </select>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button type="button" class="button button-primary" id="saveSettingsButton" disabled>Settings Not Available</button>
+                    </div>
+                </article>
+
+                <article class="panel settings-panel">
+                    <div class="panel-heading">
+                        <h2>System Information</h2>
+                    </div>
+
+                    <ul class="info-list">
+                        <li><span>System name</span><strong>Emergency Management and Response System</strong></li>
+                        <li><span>Coverage area</span><strong>Minglanilla, Cebu, Philippines</strong></li>
+                        <li><span>Current stage</span><strong>Backend-connected implementation</strong></li>
+                        <li><span>Backend and database</span><strong>Express / PostgreSQL</strong></li>
+                        <li><span>SMS OTP delivery</span><strong>Development logger; provider setup required</strong></li>
+                    </ul>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- ==================== ACTIVITY LOGS VIEW ==================== -->
+
+        <section class="admin-view" id="view-logs">
+
+            <div class="view-heading">
+                <div>
+                    <p class="section-label">AUDIT</p>
+                    <h1>Activity Logs</h1>
+                    <p class="view-description">Administrative actions only. Emergency report details are never recorded here.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <select id="logTypeFilter" class="toolbar-select" aria-label="Filter by activity type">
+                    <option value="all">All activity</option>
+                    <option value="Account">Accounts</option>
+                    <option value="Verification">Verification</option>
+                    <option value="Request">Registration requests</option>
+                    <option value="Settings">Settings</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="log-list" id="logList"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL ==================== -->
+
+    <div class="modal-overlay" id="modalOverlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <button type="button" class="modal-close" id="modalClose" aria-label="Close">×</button>
+            </div>
+
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../shared/js/session-monitor.js"></script>
+</body>
+</html>

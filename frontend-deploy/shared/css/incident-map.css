@@ -1,0 +1,58 @@
+/* ============================== EMRS LEAFLET MAP ============================== */
+
+.emrs-map-canvas {
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    background: #e8eef2;
+    z-index: 1;
+}
+
+.emrs-map-status {
+    position: absolute;
+    z-index: 500;
+    left: 12px;
+    bottom: 12px;
+    max-width: min(420px, calc(100% - 24px));
+    padding: 7px 10px;
+    border: 1px solid #dfe6eb;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #526575;
+    font-size: 10px;
+    box-shadow: 0 2px 8px rgba(20, 40, 60, 0.12);
+}
+
+.emrs-map-marker-wrapper {
+    background: transparent;
+    border: 0;
+}
+
+.emrs-map-marker {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 2px 7px rgba(20, 35, 50, 0.35);
+    transform: none;
+}
+
+
+.emrs-map-marker-critical { background: #d93649; }
+.emrs-map-marker-high { background: #e47727; }
+.emrs-map-marker-normal { background: #2877b8; }
+.emrs-map-marker-low { background: #29936c; }
+
+.emrs-map-popup { min-width: 180px; max-width: 260px; }
+.emrs-map-popup strong { display: block; margin-bottom: 7px; color: #173c61; font-size: 13px; }
+.emrs-map-popup p { margin: 4px 0; color: #536575; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.emrs-map-popup b { color: #34495c; }
+
+.leaflet-container { font: inherit; }
+.leaflet-control-attribution { font-size: 9px !important; }

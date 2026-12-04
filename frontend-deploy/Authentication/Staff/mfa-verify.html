@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticator Verification | EMRS</title>
+    <link rel="stylesheet" href="../../shared/css/global.css">
+    <link rel="stylesheet" href="staff-login.css">
+    <script src="mfa-verify.js" defer></script>
+<script src="/shared/js/api-config.js"></script>
+</head>
+<body class="staff-login-page">
+    <header class="staff-login-header"><a href="../../Landing/index.html" class="staff-brand"><span>E</span><strong>EMRS <small>Staff Portal</small></strong></a><a href="staff-login.html" id="cancelMfaLink">Cancel</a></header>
+    <main class="staff-login-main">
+        <section class="staff-login-card">
+            <p class="staff-eyebrow">MULTI-FACTOR AUTHENTICATION</p>
+            <h1>Verify your identity</h1>
+            <p class="staff-description">Enter the current six-digit code from your registered authenticator app. This sign-in step expires after five minutes.</p>
+            <form id="mfaVerifyForm">
+                <label for="authenticatorCode">Authenticator code</label>
+                <input type="text" id="authenticatorCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+                <p id="mfaVerifyMessage" role="status" aria-live="polite"></p>
+                <button type="submit" id="mfaVerifyButton">Verify and Sign In</button>
+            </form>
+            <p class="staff-security-note">Never share your authenticator code with anyone.</p>
+        </section>
+    </main>
+</body>
+</html>

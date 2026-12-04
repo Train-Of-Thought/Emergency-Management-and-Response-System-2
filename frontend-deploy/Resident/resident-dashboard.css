@@ -1,0 +1,2403 @@
+/* ============================== RESIDENT DASHBOARD BASE ============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 20px;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding-bottom: 100px;
+
+    background-color: #11141c;
+    color: #f7f8fc;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ============================== MAIN DASHBOARD CONTAINER ============================== */
+
+.resident-dashboard {
+    width: 100%;
+    max-width: 1180px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 24px 36px 30px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* ============================== SOS EMERGENCY BUTTON ============================== */
+
+.sos-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    padding: 8px 0 3px;
+}
+
+.sos-button {
+    width: 210px;
+    height: 210px;
+    padding: 20px;
+    border: 8px solid #70232d;
+    border-radius: 50%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+
+    background: linear-gradient(145deg, #f04d58, #c51f32 75%);
+    box-shadow: 0 0 0 8px rgba(201, 76, 76, 0.12), 0 13px 30px rgba(0, 0, 0, 0.3);
+    color: #ffffff;
+    text-align: center;
+    touch-action: none;
+    user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sos-button:active,
+.sos-button.holding {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 12px rgba(201, 76, 76, 0.2), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.sos-button:focus-visible,
+.cancel-sos-button:focus-visible,
+.feature-button:focus-visible,
+.bottom-nav-item:focus-visible {
+    outline: 3px solid #72d5e1;
+    outline-offset: 4px;
+}
+
+.sos-symbol {
+    width: 36px;
+    height: 36px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.sos-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.sos-subtitle {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.sos-hold-label {
+    margin-top: 5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background-color: rgba(90, 10, 20, 0.35);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.sos-instruction {
+    max-width: 470px;
+    margin: 0;
+    color: #aeb5c6;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ============================== TOP BAR ============================== */
+
+.top-bar {
+    padding: 13px 0;
+    border-top: 1px solid #282d3b;
+    border-bottom: 1px solid #282d3b;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+}
+
+.resident-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-symbol {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #393e54;
+    border-radius: 11px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #272b3d;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.brand-information strong,
+.brand-information small {
+    display: block;
+}
+
+.brand-information strong {
+    color: #f7f8fc;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+.brand-information small {
+    color: #969caf;
+    font-size: 10px;
+}
+
+.top-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #75d8ad;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.connection-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #55c69a;
+}
+
+.top-icon-button {
+    width: 38px;
+    height: 38px;
+    position: relative;
+    border: 1px solid #393e54;
+    border-radius: 12px;
+    background-color: #202432;
+    color: #f7f8fc;
+    font-size: 21px;
+}
+
+.notification-indicator {
+    width: 7px;
+    height: 7px;
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    border-radius: 50%;
+    background-color: #e6535d;
+}
+
+.logout-button {
+    padding: 9px 13px;
+    border: 1px solid #393e54;
+    border-radius: 9px;
+    background-color: transparent;
+    color: #c4cada;
+    font-size: 11px;
+}
+
+/* ============================== WELCOME HEADER ============================== */
+
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.greeting {
+    margin: 0 0 3px;
+    color: #969caf;
+    font-size: 14px;
+}
+
+.welcome-text h1 {
+    margin: 0;
+    color: #f7f8fc;
+    font-size: 27px;
+    line-height: 1.2;
+}
+
+.resident-location {
+    margin: 7px 0 0;
+    color: #aeb5c6;
+    font-size: 12px;
+}
+
+/* ============================== APP FEATURE ICONS ============================== */
+
+.feature-section {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 15px;
+}
+
+.section-eyebrow {
+    margin: 0 0 4px;
+    color: #5fc2d0;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.section-heading h2,
+.report-header h2 {
+    margin: 0;
+    color: #f7f8fc;
+    font-size: 20px;
+}
+
+.feature-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.feature-button {
+    min-width: 0;
+    flex: 1 1 calc(20% - 14px);
+    min-height: 130px;
+    padding: 17px 10px;
+    border: 1px solid #303648;
+    border-radius: 17px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 11px;
+
+    background: linear-gradient(145deg, #202635, #191e2a);
+    color: #f7f8fc;
+    text-align: center;
+    transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.feature-button:hover {
+    transform: translateY(-2px);
+    border-color: #4d9eaa;
+    background-color: #252d3d;
+}
+
+.feature-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.reports-icon { background-color: #293c5b; color: #91b9ff; }
+.alerts-icon { background-color: #493b2b; color: #f4c16e; }
+.preparedness-icon { background-color: #29483f; color: #80d9b0; }
+.household-icon { background-color: #49354d; color: #d8a6e5; }
+.map-icon { background-color: #2d454e; color: #83d0dc; }
+.evacuation-icon { background-color: #48442f; color: #e3d27d; }
+.assistance-icon { background-color: #4b343d; color: #f0a1b5; }
+.hazard-icon { background-color: #4b3a2c; color: #f1b17c; }
+.profile-icon { background-color: #343d50; color: #b3c6e7; }
+
+.feature-name {
+    color: #e5e9f2;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ============================== LOWER DASHBOARD CONTENT ============================== */
+
+.lower-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.report-card {
+    padding: 21px;
+    border: 1px solid #303648;
+    border-radius: 16px;
+    background-color: #1a1f2b;
+}
+
+.report-header {
+    margin-bottom: 16px;
+}
+
+.report-details {
+    margin: 5px 0 0;
+    color: #969caf;
+    font-size: 11px;
+}
+
+.resident-report-history {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tracking-note {
+    margin: 0;
+    padding: 17px;
+    border-radius: 10px;
+    background-color: #202635;
+    color: #aeb5c6;
+    font-size: 12px;
+}
+
+.resident-history-item {
+    padding: 14px;
+    border: 1px solid #303648;
+    border-radius: 11px;
+    background-color: #202635;
+}
+
+.resident-history-item strong,
+.resident-history-item small {
+    display: block;
+}
+
+.resident-history-item strong {
+    color: #f0f3fa;
+    font-size: 12px;
+}
+
+.resident-history-item small {
+    margin-top: 4px;
+    color: #969caf;
+    font-size: 10px;
+}
+
+.resident-history-item p {
+    margin: 8px 0;
+    color: #c1c7d4;
+    font-size: 11px;
+}
+
+.resident-history-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background-color: #293d49;
+    color: #8ed3df;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.hotline-card {
+    padding: 16px 18px;
+    border: 1px solid #394457;
+    border-radius: 13px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    background-color: #202635;
+}
+
+.hotline-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #493b2b;
+    color: #f4c16e;
+    font-size: 23px;
+}
+
+.hotline-information {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.hotline-information strong {
+    color: #f1f3f8;
+    font-size: 12px;
+}
+
+.hotline-information span {
+    color: #aeb5c6;
+    font-size: 10px;
+}
+
+.hotline-arrow {
+    color: #969caf;
+    font-size: 25px;
+}
+
+/* ============================== FOOTER ============================== */
+
+.resident-footer {
+    padding: 14px 0 8px;
+    border-top: 1px solid #282d3b;
+    color: #777f91;
+    font-size: 10px;
+    text-align: center;
+}
+
+.resident-footer p {
+    margin: 3px 0;
+}
+
+/* ============================== SOS COUNTDOWN DIALOG ============================== */
+
+.sos-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    padding: 20px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: rgba(5, 8, 14, 0.88);
+}
+
+.sos-dialog {
+    width: 100%;
+    max-width: 390px;
+    padding: 30px 25px;
+    border: 1px solid #54333a;
+    border-radius: 20px;
+    background-color: #1b202d;
+    text-align: center;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
+}
+
+.countdown-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 13px;
+    border: 2px solid #e6535d;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #ff737d;
+    font-size: 33px;
+    font-weight: bold;
+}
+
+.sos-dialog h2 {
+    margin: 0;
+    color: #f7f8fc;
+    font-size: 21px;
+}
+
+.countdown-message {
+    margin: 10px 0 3px;
+    color: #b5bdcc;
+    font-size: 12px;
+}
+
+.countdown-number {
+    display: block;
+    color: #ff6873;
+    font-size: 64px;
+    line-height: 1.2;
+}
+
+.countdown-location {
+    min-height: 18px;
+    margin: 8px 0 18px;
+    color: #9ca6b8;
+    font-size: 11px;
+}
+
+.cancel-sos-button {
+    width: 100%;
+    padding: 13px 18px;
+    border: 1px solid #e6535d;
+    border-radius: 10px;
+    background-color: #44232b;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.cancel-sos-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+/* ============================== TOAST MESSAGE ============================== */
+
+.demo-toast {
+    max-width: calc(100% - 30px);
+    position: fixed;
+    left: 50%;
+    bottom: 92px;
+    z-index: 1100;
+    padding: 12px 17px;
+    border: 1px solid #46516a;
+    border-radius: 10px;
+    background-color: #252d3d;
+    color: #f7f8fc;
+    font-size: 12px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 12px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.demo-toast.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* ============================== BOTTOM APP NAVIGATION ============================== */
+
+.bottom-navigation {
+    width: 100%;
+    max-width: 1180px;
+    min-height: 72px;
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 900;
+    padding: 8px 18px calc(8px + env(safe-area-inset-bottom));
+    border: 1px solid #303648;
+    border-bottom: 0;
+    border-radius: 17px 17px 0 0;
+
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 8px;
+
+    background-color: rgba(25, 30, 42, 0.97);
+    box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.22);
+    transform: translateX(-50%);
+    backdrop-filter: blur(12px);
+}
+
+.bottom-nav-item {
+    min-width: 65px;
+    min-height: 52px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 10px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+
+    background-color: transparent;
+    color: #969caf;
+}
+
+.bottom-nav-item span {
+    font-size: 23px;
+    line-height: 1.1;
+}
+
+.bottom-nav-item small {
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.bottom-nav-item.active {
+    background-color: #29384a;
+    color: #8ed7e1;
+}
+
+/* ============================== RESPONSIVE DASHBOARD ============================== */
+
+@media (max-width: 760px) {
+    .resident-dashboard {
+        padding: 18px 20px 25px;
+        gap: 21px;
+    }
+
+    .sos-button {
+        width: 190px;
+        height: 190px;
+    }
+
+    .feature-button {
+        flex-basis: calc(33.333% - 14px);
+        min-height: 116px;
+    }
+
+    .feature-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 27px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding-bottom: 90px;
+    }
+
+    .resident-dashboard {
+        padding: 13px 14px 22px;
+        gap: 18px;
+    }
+
+    .sos-area {
+        padding-top: 3px;
+    }
+
+    .sos-button {
+        width: 174px;
+        height: 174px;
+        border-width: 7px;
+    }
+
+    .sos-title {
+        font-size: 18px;
+    }
+
+    .top-bar {
+        gap: 8px;
+    }
+
+    .top-bar-actions {
+        gap: 8px;
+    }
+
+    .connection-status {
+        font-size: 0;
+    }
+
+    .connection-dot {
+        width: 9px;
+        height: 9px;
+    }
+
+    .logout-button {
+        padding: 8px 9px;
+        font-size: 10px;
+    }
+
+    .welcome-text h1 {
+        font-size: 23px;
+    }
+
+    .feature-grid {
+        gap: 9px;
+    }
+
+    .feature-button {
+        flex-basis: calc(33.333% - 9px);
+        min-height: 105px;
+        padding: 11px 5px;
+        border-radius: 14px;
+    }
+
+    .feature-icon {
+        width: 47px;
+        height: 47px;
+        border-radius: 14px;
+        font-size: 24px;
+    }
+
+    .feature-name {
+        font-size: 10px;
+    }
+
+    .report-card {
+        padding: 16px;
+    }
+
+    .bottom-navigation {
+        min-height: 68px;
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .bottom-nav-item {
+        min-width: 58px;
+    }
+}
+
+
+/* ============================== RESIDENT FEATURE WORKSPACE ============================== */
+
+.feature-overlay {
+    position: fixed;
+    z-index: 1200;
+    inset: 0;
+    padding: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(5, 8, 15, 0.78);
+}
+
+.feature-dialog {
+    width: 100%;
+    max-width: 620px;
+    max-height: min(82vh, 720px);
+    overflow-y: auto;
+    padding: 25px;
+    border: 1px solid #343b4d;
+    border-radius: 18px;
+    background: #1b2030;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
+.feature-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #343b4d;
+}
+
+.feature-dialog-header h2 {
+    margin-top: 5px;
+    color: #ffffff;
+    font-size: 23px;
+}
+
+.feature-close-button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #454d61;
+    border-radius: 50%;
+    background: #282e40;
+    color: #ffffff;
+    font-size: 26px;
+}
+
+.feature-dialog-content {
+    padding-top: 20px;
+}
+
+.feature-description {
+    margin-bottom: 18px;
+    color: #d7dbea;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.feature-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding-left: 22px;
+    color: #f2f4fa;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.feature-detail-list li::marker {
+    color: #e35b65;
+}
+
+.feature-service-note {
+    margin-top: 22px;
+    padding: 14px 16px;
+    border: 1px solid #43506a;
+    border-left: 4px solid #299aab;
+    border-radius: 9px;
+    background: #222b3c;
+    color: #c7d2e1;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.feature-button {
+    min-height: 112px;
+    border: 1px solid #30394d;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #22293a, #191f2e);
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.16);
+}
+
+.feature-button:hover {
+    border-color: #299aab;
+    background: #252f42;
+}
+
+.bottom-navigation {
+    border-top: 1px solid #343b4d;
+    background: rgba(20, 25, 37, 0.97);
+    backdrop-filter: blur(12px);
+}
+
+.bottom-nav-item.active {
+    color: #70d1dc;
+}
+
+@media (max-width: 600px) {
+    .feature-overlay {
+        padding: 12px;
+        align-items: flex-end;
+    }
+
+    .feature-dialog {
+        max-height: 88vh;
+        padding: 20px;
+        border-radius: 18px 18px 12px 12px;
+    }
+
+    .feature-dialog-header h2 {
+        font-size: 20px;
+    }
+}
+
+
+/* ============================== RESIDENT SERVICE DETAILS ============================== */
+
+.readiness-assessment {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #343b4d;
+}
+
+.readiness-assessment h3 {
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.readiness-assessment > p {
+    margin: 7px 0 14px;
+    color: #aeb8ca;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.readiness-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.readiness-item {
+    padding: 11px 12px;
+    border: 1px solid #343d52;
+    border-radius: 9px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #22293a;
+    color: #e8edf6;
+    font-size: 12px;
+}
+
+.readiness-item input {
+    margin-top: 2px;
+    accent-color: #299aab;
+}
+
+.readiness-score {
+    display: block;
+    margin-top: 14px;
+    color: #70d1dc;
+    font-size: 16px;
+}
+
+.resident-notification {
+    margin-top: 10px;
+    padding: 14px;
+    border: 1px solid #39445a;
+    border-left: 4px solid #c94c4c;
+    border-radius: 9px;
+    background: #22293a;
+}
+
+.resident-notification.is-read {
+    border-left-color: #299aab;
+    opacity: 0.78;
+}
+
+.resident-notification p {
+    color: #f0f3f8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.resident-notification small {
+    display: block;
+    margin-top: 6px;
+    color: #aeb8ca;
+    font-size: 10px;
+}
+
+.resident-notification button {
+    margin-top: 10px;
+    padding: 7px 11px;
+    border: 1px solid #4a6579;
+    border-radius: 7px;
+    background: #173c61;
+    color: #ffffff;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+
+/* ============================== TWO-SCREEN RESIDENT DASHBOARD ============================== */
+
+body:not(.resident-feature-page) {
+    overflow: hidden;
+    padding-bottom: 0;
+}
+
+.resident-dashboard {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    display: block;
+}
+
+.dashboard-screen-container {
+    width: 100%;
+    height: calc(100vh - 72px);
+    height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.dashboard-screen-container::-webkit-scrollbar {
+    display: none;
+}
+
+.dashboard-screen {
+    width: 100%;
+    min-height: 100%;
+    padding: 24px max(24px, calc((100% - 1100px) / 2)) 28px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.emergency-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+}
+
+.emergency-screen .sos-area {
+    padding: 0;
+    gap: 16px;
+}
+
+.emergency-screen .sos-button {
+    width: 250px;
+    height: 250px;
+    border-width: 10px;
+    box-shadow: 0 0 0 10px rgba(201, 76, 76, 0.16), 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.emergency-screen .sos-symbol {
+    width: 43px;
+    height: 43px;
+    font-size: 29px;
+}
+
+.emergency-screen .sos-title {
+    font-size: 24px;
+}
+
+.emergency-screen .sos-instruction {
+    max-width: 420px;
+    font-size: 13px;
+}
+
+.emergency-screen .top-bar,
+.emergency-screen .welcome-section {
+    width: 100%;
+    max-width: 1100px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.screen-switch-button {
+    min-height: 46px;
+    padding: 11px 18px;
+    border: 1px solid #3b7180;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    background: #1c3440;
+    color: #a8e6ec;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.emergency-screen > .screen-switch-button {
+    align-self: center;
+    min-width: 220px;
+}
+
+.services-screen {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding-bottom: 35px;
+}
+
+.services-screen-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+}
+
+.services-screen-heading h1 {
+    margin: 0;
+    color: #f7f8fc;
+    font-size: 28px;
+}
+
+.services-screen-heading p:last-child {
+    margin: 6px 0 0;
+    color: #aeb5c6;
+    font-size: 12px;
+}
+
+.compact-switch {
+    flex-shrink: 0;
+}
+
+.announcements-icon {
+    background-color: #3c354d;
+    color: #c8b4f2;
+}
+
+/* ============================== MOBILE FEATURE LAYOUT ============================== */
+
+@media (max-width: 600px) {
+    .dashboard-screen-container {
+        height: calc(100vh - 68px);
+        height: calc(100dvh - 68px);
+    }
+
+    .dashboard-screen {
+        padding: 15px 14px 24px;
+    }
+
+    .emergency-screen {
+        justify-content: flex-start;
+        gap: 18px;
+        padding-top: 12px;
+    }
+
+    .emergency-screen .sos-area {
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+
+    .emergency-screen .sos-button {
+        width: min(76vw, 245px);
+        height: min(76vw, 245px);
+        border-width: 9px;
+    }
+
+    .emergency-screen .sos-title {
+        font-size: 21px;
+    }
+
+    .emergency-screen .top-bar {
+        padding-top: 8px;
+        padding-bottom: 10px;
+    }
+
+    .emergency-screen .welcome-text h1 {
+        font-size: 23px;
+    }
+
+    .screen-switch-button {
+        width: 100%;
+    }
+
+    .services-screen {
+        gap: 19px;
+    }
+
+    .services-screen-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .services-screen-heading h1 {
+        font-size: 24px;
+    }
+
+    .services-screen-heading .compact-switch {
+        width: auto;
+        min-width: 145px;
+    }
+
+    .feature-grid {
+        gap: 10px;
+    }
+
+    .feature-button {
+        flex: 1 1 calc(50% - 10px);
+        min-height: 116px;
+        padding: 13px 8px;
+    }
+
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 25px;
+    }
+
+    .feature-name {
+        font-size: 11px;
+    }
+}
+
+/* ============================== ANNOUNCEMENT PRIORITY OUTLINES ============================== */
+
+.announcement-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 20px;
+}
+
+.announcement-preview-card {
+    padding: 16px;
+    border: 2px solid #64748b;
+    border-radius: 13px;
+    background: #1b2230;
+}
+
+.announcement-preview-card.priority-normal { border-color: #64748b; }
+.announcement-preview-card.priority-important { border-color: #d6a329; }
+.announcement-preview-card.priority-urgent { border-color: #ea762d; }
+.announcement-preview-card.priority-critical { border: 3px solid #c83d49; }
+
+.announcement-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.announcement-preview-header strong {
+    color: #f4f6fb;
+    font-size: 13px;
+}
+
+.announcement-priority-label {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.priority-normal .announcement-priority-label { color: #aeb8c8; }
+.priority-important .announcement-priority-label { color: #e9c45f; }
+.priority-urgent .announcement-priority-label { color: #ff9b5b; }
+.priority-critical .announcement-priority-label { color: #ff737d; }
+
+.announcement-preview-card p {
+    margin: 9px 0 0;
+    color: #c2cada;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.announcement-preview-meta {
+    display: block;
+    margin-top: 10px;
+    color: #8f9aaf;
+    font-size: 10px;
+}
+
+.announcement-preview-notice {
+    margin-top: 17px;
+    padding: 13px 15px;
+    border-left: 3px solid #299aab;
+    border-radius: 8px;
+    background: #202b3a;
+    color: #c7d2e1;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media (max-width: 360px) {
+    .feature-button {
+        min-height: 106px;
+    }
+
+    .feature-name {
+        font-size: 10px;
+    }
+
+    .announcement-preview-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+
+
+/* ============================== RESIDENT PROFILE DETAILS ============================== */
+
+.resident-profile-details {
+    margin: 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.resident-profile-detail {
+    padding: 13px 15px;
+    border: 1px solid #343c4e;
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background-color: #1b2230;
+}
+
+.resident-profile-detail dt {
+    color: #aeb5c6;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.resident-profile-detail dd {
+    margin: 0;
+    color: #f2f4f8;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================== SOS HOLD PROGRESS INDICATOR ============================== */
+
+.sos-button {
+    position: relative;
+    isolation: isolate;
+}
+
+.sos-progress-ring {
+    position: absolute;
+    inset: -10px;
+    z-index: 0;
+    border-radius: 50%;
+    background: conic-gradient(#ffffff var(--sos-progress, 0%), rgba(255, 255, 255, 0.18) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sos-button.holding .sos-progress-ring {
+    opacity: 1;
+}
+
+.sos-button > span:not(.sos-progress-ring) {
+    position: relative;
+    z-index: 1;
+}
+
+.countdown-progress {
+    width: 100%;
+    height: 6px;
+    margin: 8px 0 16px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #343b4b;
+}
+
+.countdown-progress span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: #ef5a65;
+    transition: width 0.9s linear;
+}
+
+.view-sos-tracking-button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px 16px;
+    border: 1px solid #4c9b86;
+    border-radius: 10px;
+    background: #173f3a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.view-sos-tracking-button:hover {
+    background: #20554d;
+}
+
+.view-sos-tracking-button[hidden] {
+    display: none;
+}
+
+/* ============================== RESIDENT SOS TRACKING SCREEN ============================== */
+
+.sos-tracking-screen {
+    padding: 28px clamp(16px, 4vw, 52px) 110px;
+    background: #10151f;
+    color: #f4f6fa;
+}
+
+.sos-tracking-heading {
+    max-width: 900px;
+    margin: 0 auto 20px;
+}
+
+.sos-tracking-heading h1 {
+    margin: 4px 0;
+    color: #ffffff;
+    font-size: clamp(25px, 4vw, 36px);
+}
+
+.sos-tracking-heading > p:last-child {
+    margin: 0;
+    color: #aab4c4;
+    font-size: 13px;
+}
+
+.sos-tracking-card,
+.sos-tracking-map-card {
+    max-width: 900px;
+    margin: 0 auto 16px;
+    padding: 20px;
+    border: 1px solid #2a3444;
+    border-radius: 18px;
+    background: #1a2230;
+}
+
+.sos-tracking-card-heading,
+.sos-tracking-map-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.sos-tracking-card-heading h2,
+.sos-tracking-map-heading h2 {
+    margin: 3px 0;
+    color: #ffffff;
+    font-size: 17px;
+}
+
+.sos-tracking-status {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #4a3b22;
+    color: #ffd58a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sos-tracking-message,
+.sos-tracking-map-heading p,
+.sos-tracking-updated {
+    color: #aab4c4;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sos-tracking-timeline {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.tracking-step {
+    flex: 1 1 115px;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #394456;
+    border-radius: 9px;
+    color: #8793a7;
+    font-size: 10px;
+    text-align: center;
+}
+
+.tracking-step.active {
+    border-color: #4c9b86;
+    background: #173f3a;
+    color: #c5f0e3;
+    font-weight: 700;
+}
+
+.sos-tracking-unit {
+    padding: 12px;
+    border-radius: 10px;
+    background: #222d3d;
+    color: #e1e8f2;
+    font-size: 12px;
+}
+
+.sos-tracking-map-heading button,
+.sos-tracking-back-button {
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 1px solid #43516a;
+    border-radius: 9px;
+    background: #273449;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sos-tracking-map {
+    width: 100%;
+    height: 360px;
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #dce4e1;
+}
+
+.sos-tracking-updated {
+    margin: 10px 0 0;
+}
+
+.sos-tracking-back-button {
+    display: block;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+
+/* ============================== DASHBOARD PREFERENCES ============================== */
+.dashboard-preference-label { color: #c5cede; font-size: 11px; font-weight: 700; }
+.dashboard-preference-select, .dashboard-view-toggle { min-height: 34px; padding: 6px 9px; border: 1px solid #46536a; border-radius: 8px; background: #202635; color: #f7f8fc; font-size: 12px; }
+.dashboard-view-toggle { cursor: pointer; }
+body.simplified-view .welcome-section .resident-location, body.simplified-view .sos-instruction, body.simplified-view .services-screen-heading > div > p:not(.section-eyebrow), body.simplified-view .report-details, body.simplified-view .resident-footer { display: none; }
+body.simplified-view .feature-button { min-height: 108px; }
+
+.sos-dialog label { display: block; margin: 10px 0 5px; color: #435a70; font-weight: 700; text-align: left; }
+.sos-dialog select, .sos-dialog textarea { width: 100%; min-height: 44px; margin-bottom: 8px; padding: 10px; border: 1px solid #cbd6df; border-radius: 8px; font: inherit; }
+
+
+/* ========================================================================== */
+/* EMRS RESIDENT DASHBOARD - VISIBILITY, ACCESSIBILITY AND MOBILE IMPROVEMENTS */
+/* ========================================================================== */
+
+/* ============================== GLOBAL READABILITY ============================== */
+
+.resident-dashboard {
+    color: #f7f8fc;
+    font-family: Inter, Poppins, Roboto, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+}
+
+.resident-dashboard button,
+.resident-dashboard select,
+.resident-dashboard input,
+.resident-dashboard textarea {
+    font: inherit;
+}
+
+.resident-dashboard button,
+.resident-dashboard a,
+.resident-dashboard select {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.section-eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.4px;
+}
+
+.greeting {
+    font-size: 15px;
+}
+
+.welcome-text h1 {
+    font-size: clamp(25px, 3vw, 32px);
+}
+
+.resident-location {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.services-screen-heading h1 {
+    font-size: clamp(25px, 3vw, 31px);
+}
+
+.services-screen-heading p:last-child {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.section-heading h2,
+.report-header h2 {
+    font-size: 22px;
+}
+
+.report-details {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ============================== TOP BAR AND CONTROLS ============================== */
+
+.top-bar {
+    padding: 15px 0;
+    flex-wrap: wrap;
+}
+
+.brand-symbol {
+    width: 44px;
+    height: 44px;
+    font-size: 21px;
+}
+
+.brand-information strong {
+    font-size: 16px;
+}
+
+.brand-information small {
+    font-size: 12px;
+}
+
+.top-bar-actions {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.connection-status {
+    font-size: 12px;
+}
+
+.top-icon-button,
+.logout-button,
+.dashboard-view-toggle,
+.dashboard-preference-select {
+    min-height: 44px;
+}
+
+.top-icon-button {
+    min-width: 44px;
+}
+
+.logout-button {
+    padding: 10px 15px;
+    font-size: 13px;
+}
+
+.dashboard-preference-label {
+    font-size: 12px;
+}
+
+.dashboard-preference-select,
+.dashboard-view-toggle {
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+/* ============================== EMERGENCY SOS BUTTON ============================== */
+
+.emergency-screen .sos-button {
+    width: 265px;
+    height: 265px;
+    border-width: 11px;
+    box-shadow:
+        0 0 0 11px rgba(201, 76, 76, 0.17),
+        0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.emergency-screen .sos-symbol {
+    width: 48px;
+    height: 48px;
+    font-size: 32px;
+}
+
+.emergency-screen .sos-title {
+    font-size: 25px;
+}
+
+.emergency-screen .sos-subtitle {
+    font-size: 13px;
+}
+
+.emergency-screen .sos-hold-label {
+    padding: 7px 13px;
+    font-size: 13px;
+}
+
+.emergency-screen .sos-instruction {
+    max-width: 480px;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.screen-switch-button {
+    min-height: 50px;
+    padding: 12px 19px;
+    font-size: 14px;
+}
+
+/* ============================== RESIDENT SERVICE CARDS ============================== */
+
+.feature-grid {
+    gap: 15px;
+}
+
+.feature-button {
+    min-height: 145px;
+    padding: 18px 12px;
+    border-radius: 17px;
+    gap: 12px;
+}
+
+.feature-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    font-size: 31px;
+}
+
+.feature-name {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.feature-button:active {
+    transform: scale(0.97);
+    border-color: #5fc2d0;
+}
+
+/* ============================== REPORTS AND HOTLINE ============================== */
+
+.report-card {
+    padding: 23px;
+    border-radius: 17px;
+}
+
+.resident-history-item {
+    padding: 17px;
+}
+
+.resident-history-item strong {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.resident-history-item small {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.resident-history-item p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.resident-history-status {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.tracking-note {
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.hotline-card {
+    min-height: 76px;
+    padding: 17px;
+    gap: 15px;
+}
+
+.hotline-icon {
+    width: 49px;
+    height: 49px;
+    flex: 0 0 49px;
+    font-size: 25px;
+}
+
+.hotline-information strong {
+    font-size: 14px;
+}
+
+.hotline-information span {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ============================== BOTTOM NAVIGATION ============================== */
+
+.bottom-navigation {
+    min-height: 82px;
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    gap: 5px;
+    background-color: rgba(25, 30, 42, 0.98);
+}
+
+.bottom-nav-item {
+    min-width: 0;
+    min-height: 60px;
+    flex: 1 1 0;
+    padding: 7px 5px;
+    border-radius: 11px;
+}
+
+.bottom-nav-item span {
+    font-size: 25px;
+}
+
+.bottom-nav-item small {
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+.bottom-nav-item.active {
+    color: #a8e6ec;
+    background-color: #29384a;
+}
+
+/* ============================== SOS TRACKING SCREEN ============================== */
+
+.sos-tracking-screen {
+    padding-top: 25px;
+    padding-bottom: 35px;
+}
+
+.sos-tracking-heading h1 {
+    font-size: clamp(27px, 4vw, 36px);
+}
+
+.sos-tracking-heading > p:last-child {
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.sos-tracking-card,
+.sos-tracking-map-card {
+    padding: 22px;
+    border-radius: 17px;
+}
+
+.sos-tracking-card-heading h2,
+.sos-tracking-map-heading h2 {
+    font-size: 19px;
+}
+
+.sos-tracking-message,
+.sos-tracking-map-heading p,
+.sos-tracking-updated {
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.tracking-step {
+    min-height: 48px;
+    padding: 11px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.sos-tracking-unit {
+    padding: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.sos-tracking-map {
+    height: 400px;
+}
+
+.sos-tracking-map-heading button,
+.sos-tracking-back-button {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 13px;
+}
+
+/* ============================== SOS COUNTDOWN DIALOG ============================== */
+
+.sos-dialog {
+    width: min(100% - 28px, 480px);
+    max-height: calc(100dvh - 30px);
+    overflow-y: auto;
+    padding: 24px;
+    border-radius: 18px;
+}
+
+.countdown-message,
+.countdown-location {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.countdown-number {
+    font-size: 42px;
+}
+
+.sos-dialog label {
+    font-size: 13px;
+}
+
+.sos-dialog select,
+.sos-dialog textarea {
+    min-height: 48px;
+    font-size: 14px;
+}
+
+.cancel-sos-button,
+.view-sos-tracking-button {
+    min-height: 48px;
+    font-size: 14px;
+}
+
+/* ============================== FEATURE WORKSPACE ============================== */
+
+.feature-dialog {
+    width: min(100% - 28px, 900px);
+    max-height: calc(100dvh - 30px);
+    border-radius: 18px;
+}
+
+.feature-dialog-header {
+    padding: 18px 20px;
+}
+
+.feature-dialog-header h2 {
+    font-size: 21px;
+}
+
+.feature-close-button {
+    width: 44px;
+    height: 44px;
+    font-size: 27px;
+}
+
+.feature-dialog-content {
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+/* ============================== KEYBOARD ACCESSIBILITY ============================== */
+
+.resident-dashboard button:focus-visible,
+.resident-dashboard a:focus-visible,
+.resident-dashboard select:focus-visible,
+.resident-dashboard input:focus-visible,
+.resident-dashboard textarea:focus-visible {
+    outline: 3px solid #72d5e1;
+    outline-offset: 3px;
+}
+
+.resident-dashboard button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* ============================== TABLET LAYOUT ============================== */
+
+@media (max-width: 760px) {
+    .dashboard-screen {
+        padding: 20px 18px 30px;
+    }
+
+    .emergency-screen {
+        gap: 20px;
+    }
+
+    .emergency-screen .sos-button {
+        width: 245px;
+        height: 245px;
+    }
+
+    .top-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .top-bar-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .connection-status {
+        flex-basis: 100%;
+    }
+
+    .feature-button {
+        flex: 1 1 calc(33.333% - 15px);
+    }
+
+    .sos-tracking-map {
+        height: 350px;
+    }
+}
+
+/* ============================== MOBILE LAYOUT ============================== */
+
+@media (max-width: 600px) {
+    body:not(.resident-feature-page) {
+        overflow: hidden;
+    }
+
+    .dashboard-screen-container {
+        height: calc(100dvh - 82px);
+        height: calc(100vh - 82px);
+        height: calc(100dvh - 82px);
+        scroll-snap-type: y proximity;
+    }
+
+    .dashboard-screen {
+        min-height: 100%;
+        padding: 15px 16px 30px;
+        scroll-snap-stop: normal;
+    }
+
+    .emergency-screen {
+        justify-content: flex-start;
+        gap: 17px;
+        padding-top: 12px;
+    }
+
+    .emergency-screen .top-bar {
+        padding-top: 9px;
+        padding-bottom: 12px;
+    }
+
+    .emergency-screen .sos-area {
+        margin-top: auto;
+        margin-bottom: auto;
+        padding: 8px 0;
+    }
+
+    .emergency-screen .sos-button {
+        width: min(68vw, 245px);
+        height: min(68vw, 245px);
+        min-width: 205px;
+        min-height: 205px;
+        border-width: 9px;
+    }
+
+    .emergency-screen .sos-symbol {
+        width: 43px;
+        height: 43px;
+        font-size: 29px;
+    }
+
+    .emergency-screen .sos-title {
+        font-size: clamp(19px, 5vw, 23px);
+    }
+
+    .emergency-screen .sos-subtitle {
+        font-size: 12px;
+    }
+
+    .emergency-screen .sos-hold-label {
+        font-size: 12px;
+    }
+
+    .emergency-screen .sos-instruction {
+        max-width: 340px;
+        padding: 0 8px;
+        font-size: 13px;
+    }
+
+    .welcome-text h1 {
+        font-size: 25px;
+    }
+
+    .resident-location {
+        font-size: 13px;
+    }
+
+    .top-bar-actions {
+        gap: 8px;
+    }
+
+    .dashboard-preference-label {
+        flex-basis: auto;
+        font-size: 12px;
+    }
+
+    .dashboard-preference-select,
+    .dashboard-view-toggle,
+    .logout-button {
+        min-height: 44px;
+        font-size: 12px;
+    }
+
+    .screen-switch-button {
+        width: 100%;
+        min-height: 49px;
+        font-size: 14px;
+    }
+
+    .services-screen {
+        gap: 22px;
+    }
+
+    .services-screen-heading {
+        gap: 12px;
+    }
+
+    .services-screen-heading h1 {
+        font-size: 25px;
+    }
+
+    .services-screen-heading p:last-child {
+        font-size: 13px;
+    }
+
+    .services-screen-heading .compact-switch {
+        width: 100%;
+    }
+
+    .section-heading h2,
+    .report-header h2 {
+        font-size: 20px;
+    }
+
+    .feature-grid {
+        gap: 12px;
+    }
+
+    .feature-button {
+        min-width: 0;
+        min-height: 128px;
+        flex: 1 1 calc(50% - 12px);
+        padding: 14px 9px;
+        gap: 10px;
+    }
+
+    .feature-icon {
+        width: 54px;
+        height: 54px;
+        font-size: 27px;
+    }
+
+    .feature-name {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .report-card {
+        padding: 17px;
+    }
+
+    .hotline-card {
+        min-height: 76px;
+        padding: 13px;
+    }
+
+    .bottom-navigation {
+        min-height: 82px;
+        padding-right: 7px;
+        padding-left: 7px;
+    }
+
+    .bottom-nav-item {
+        min-height: 59px;
+        padding: 6px 2px;
+    }
+
+    .bottom-nav-item span {
+        font-size: 23px;
+    }
+
+    .bottom-nav-item small {
+        font-size: 10px;
+    }
+
+    .sos-tracking-screen {
+        padding: 20px 15px 30px;
+    }
+
+    .sos-tracking-card,
+    .sos-tracking-map-card {
+        padding: 16px;
+    }
+
+    .sos-tracking-heading h1 {
+        font-size: 27px;
+    }
+
+    .sos-tracking-heading > p:last-child {
+        font-size: 13px;
+    }
+
+    .sos-tracking-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .tracking-step {
+        width: 100%;
+        min-height: 43px;
+        flex: 1 1 auto;
+        text-align: left;
+    }
+
+    .sos-tracking-map {
+        height: 300px;
+    }
+
+    .sos-tracking-map-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sos-tracking-map-heading button {
+        width: 100%;
+    }
+
+    .sos-tracking-back-button {
+        width: 100%;
+        max-width: none;
+    }
+
+    .feature-dialog {
+        width: calc(100% - 20px);
+        max-height: calc(100dvh - 20px);
+    }
+
+    .feature-dialog-header {
+        padding: 14px;
+    }
+
+    .feature-dialog-content {
+        padding: 15px;
+    }
+
+    .sos-dialog {
+        width: calc(100% - 20px);
+        max-height: calc(100dvh - 20px);
+        padding: 19px;
+    }
+}
+
+/* ============================== SMALL MOBILE DEVICES ============================== */
+
+@media (max-width: 380px) {
+    .dashboard-screen {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .emergency-screen .sos-button {
+        width: 210px;
+        height: 210px;
+        min-width: 210px;
+        min-height: 210px;
+    }
+
+    .feature-grid {
+        gap: 9px;
+    }
+
+    .feature-button {
+        min-height: 120px;
+        flex-basis: calc(50% - 9px);
+        padding: 12px 6px;
+    }
+
+    .feature-icon {
+        width: 49px;
+        height: 49px;
+        font-size: 25px;
+    }
+
+    .feature-name {
+        font-size: 12px;
+    }
+
+    .bottom-nav-item small {
+        font-size: 9px;
+    }
+
+    .dashboard-preference-label {
+        display: none;
+    }
+}
+
+/* ============================== REDUCED MOTION ============================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .resident-dashboard *,
+    .resident-dashboard *::before,
+    .resident-dashboard *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ========================================================================== */
+/* EMRS RESIDENT DASHBOARD - VISUAL HIERARCHY AND RESPONSIVE POLISH           */
+/* ========================================================================== */
+.resident-dashboard { background: #0d111b; }
+.dashboard-screen { background: radial-gradient(circle at 85% 8%, rgba(37,72,105,.22), transparent 32%), #0d111b; }
+.dashboard-screen-container { background: #0d111b; }
+.top-bar { position: relative; z-index: 2; padding: 16px 20px; border: 1px solid #29364a; border-radius: 18px; background: rgba(25,32,45,.94); box-shadow: 0 12px 32px rgba(0,0,0,.22); }
+.resident-brand { gap: 12px; }
+.brand-symbol { box-shadow: 0 0 0 4px rgba(70,135,190,.12); }
+.top-bar-actions { gap: 12px; }
+.connection-status { padding: 9px 12px; border: 1px solid #34465d; border-radius: 999px; background: #1a293a; }
+.welcome-section { padding: 22px 24px; border: 1px solid #2c3b50; border-radius: 18px; background: linear-gradient(115deg, rgba(31,54,78,.96), rgba(24,34,49,.96)); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.welcome-text h1 { margin: 5px 0 8px; font-size: clamp(29px,4vw,40px); letter-spacing: -.7px; }
+.greeting { color: #a9c4e2; font-weight: 700; }
+.resident-location { color: #c4d0df; }
+.emergency-screen { gap: 20px; }
+.emergency-screen .sos-area { padding: 18px 20px; border: 1px solid rgba(218,75,83,.36); border-radius: 24px; background: linear-gradient(135deg,rgba(90,27,39,.26),rgba(29,24,34,.84)); }
+.emergency-screen .sos-button { width: clamp(220px,26vw,280px); height: clamp(220px,26vw,280px); box-shadow: 0 0 0 12px rgba(201,76,76,.13),0 20px 48px rgba(0,0,0,.45); }
+.emergency-screen .sos-instruction { max-width: 520px; font-size: 14px; line-height: 1.65; }
+.screen-switch-button { min-height: 52px; padding: 13px 22px; border-radius: 14px; background: linear-gradient(135deg,#1d4054,#203448); font-size: 14px; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.screen-switch-button:hover { border-color: #65b5c7; background: #25465a; transform: translateY(-1px); }
+.services-screen { gap: 28px; }
+.services-screen-heading { padding: 22px 24px; border: 1px solid #2c3b50; border-radius: 18px; background: #182232; }
+.services-screen-heading h1 { font-size: clamp(28px,3vw,36px); }
+.feature-section { padding: 22px; border: 1px solid #2b374a; border-radius: 20px; background: rgba(24,32,46,.88); box-shadow: 0 12px 28px rgba(0,0,0,.17); }
+.section-heading { margin-bottom: 18px; }
+.section-heading h2,.report-header h2 { font-size: clamp(21px,2.2vw,26px); }
+.feature-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+.feature-button { flex: 1 1 150px; min-width: 135px; min-height: 150px; padding: 18px 14px; border: 1px solid #35465e; border-radius: 17px; background: linear-gradient(145deg,#202d40,#182232); box-shadow: 0 8px 18px rgba(0,0,0,.18); transition: transform .18s ease,border-color .18s ease,background .18s ease; }
+.feature-button:hover { transform: translateY(-3px); border-color: #6b9fc5; background: linear-gradient(145deg,#293c55,#1b2a3e); }
+.feature-icon { width: 58px; height: 58px; border-radius: 17px; font-size: 28px; }
+.feature-name { font-size: 14px; line-height: 1.35; font-weight: 800; }
+.lower-content { gap: 18px; }
+.report-card,.hotline-card { border-radius: 18px; box-shadow: 0 12px 28px rgba(0,0,0,.2); }
+.report-card { padding: 24px; border-color: #2d3c51; background: linear-gradient(145deg,#1b2637,#151e2c); }
+.report-header { margin-bottom: 16px; }
+.report-header h2 { margin: 4px 0; }
+.report-details { font-size: 14px; }
+.announcement-preview-list { gap: 16px; }
+.announcement-preview-card { position: relative; overflow: hidden; padding: 20px 20px 20px 24px; border-width: 1px; border-left-width: 6px; border-radius: 15px; background: linear-gradient(120deg,#202b3c,#182232); box-shadow: 0 9px 22px rgba(0,0,0,.2); }
+.announcement-preview-card.priority-normal { border-color: #718096; }
+.announcement-preview-card.priority-important { border-color: #e2b642; background: linear-gradient(120deg,rgba(91,69,25,.36),#1d2635); }
+.announcement-preview-card.priority-urgent { border-color: #f08a3c; background: linear-gradient(120deg,rgba(111,54,23,.4),#1d2635); }
+.announcement-preview-card.priority-critical { border: 2px solid #f0525f; border-left-width: 8px; background: linear-gradient(115deg,rgba(125,25,39,.55),#211d2b); box-shadow: 0 0 0 1px rgba(240,82,95,.12),0 12px 30px rgba(0,0,0,.28); }
+.announcement-preview-header strong { font-size: 16px; line-height: 1.45; }
+.announcement-priority-label { padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 11px; }
+.priority-critical .announcement-priority-label { background: #8f2634; color: #fff; }
+.priority-urgent .announcement-priority-label { background: #75401f; color: #ffe0c7; }
+.priority-important .announcement-priority-label { background: #65501e; color: #ffedb3; }
+.announcement-preview-card p { font-size: 14px; line-height: 1.7; }
+.announcement-preview-meta { font-size: 12px; }
+.hotline-card { min-height: 94px; padding: 20px; border: 1px solid #70404a; background: linear-gradient(110deg,#43232d,#222536); }
+.bottom-navigation { min-height: 76px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #344258; background: rgba(17,23,34,.97); backdrop-filter: blur(16px); }
+.bottom-nav-item { min-width: 64px; min-height: 58px; border-radius: 13px; font-size: 13px; }
+.bottom-nav-item span { font-size: 23px; }
+.bottom-nav-item small { font-size: 11px; font-weight: 800; }
+.bottom-nav-item.active { background: #263c56; color: #fff; }
+.sos-tracking-card,.sos-tracking-map-card { border-radius: 18px; box-shadow: 0 10px 25px rgba(0,0,0,.2); }
+.sos-tracking-map { min-height: 300px; }
+@media (max-width: 760px) {
+ .dashboard-screen-container { height: calc(100dvh - 72px); }
+ .dashboard-screen { padding: 14px 14px 28px; }
+ .top-bar { align-items: flex-start; gap: 12px; padding: 13px; }
+ .top-bar-actions { width: 100%; justify-content: flex-start; gap: 8px; }
+ .connection-status { font-size: 12px; }
+ .welcome-section { padding: 19px; }
+ .emergency-screen .sos-area { padding: 18px 12px; }
+ .emergency-screen .sos-button { width: min(68vw,260px); height: min(68vw,260px); }
+ .services-screen-heading { padding: 18px; }
+ .feature-section { padding: 16px; }
+ .feature-grid { gap: 12px; }
+ .feature-button { flex: 1 1 calc(50% - 12px); min-width: 0; min-height: 142px; }
+ .feature-icon { width: 54px; height: 54px; }
+ .feature-name { font-size: 13px; }
+ .report-card { padding: 17px; }
+ .announcement-preview-card { padding: 17px; }
+ .announcement-preview-header { align-items: flex-start; }
+ .bottom-navigation { min-height: 72px; }
+ .bottom-nav-item { min-height: 54px; }
+}
+@media (max-width: 380px) {
+ .top-bar-actions { gap: 6px; }
+ .dashboard-preference-label { display: none; }
+ .feature-button { min-height: 128px; padding: 12px 8px; }
+ .feature-name { font-size: 12px; }
+ .bottom-nav-item small { font-size: 10px; }
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Publishers | EMRS Administration</title>
+    <link rel="stylesheet" href="../shared/css/global.css"><link rel="stylesheet" href="official-publishers.css">
+    <script src="official-publishers.js" defer></script>
+<script src="/shared/js/api-config.js"></script>
+</head>
+<body class="official-admin-page">
+<header class="official-admin-header"><a href="admin-dashboard.html">← Administrator Dashboard</a><h1>Official Publisher Governance</h1><span>Appointment and announcement approval</span></header>
+<main class="official-admin-main">
+    <section class="governance-note"><strong>Resident-based official appointments</strong><p>Officials must first register through the normal Resident registration process and verify their mobile number. This page links an existing Resident account to an official appointment. Approval grants publishing privileges only; it never changes or suspends the Resident account. Every announcement is separately reviewed before publication.</p></section>
+    <section class="governance-columns">
+        <article class="governance-panel">
+            <h2>Assign an official appointment</h2>
+            <form id="publisherForm">
+                <label for="residentSearch">Find an existing Resident (name, mobile number, or account ID)</label>
+                <div class="resident-search-row"><input id="residentSearch" minlength="2" autocomplete="off" placeholder="Search Resident account" required><button type="button" id="searchResidents">Search</button></div>
+                <label for="residentId">Eligible Resident account</label><select id="residentId" required><option value="">Search and select a Resident</option></select>
+                <p class="muted" id="residentDetails">Only active, mobile-verified Resident accounts with complete profiles are eligible.</p>
+                <label for="officialType">Official position</label><select id="officialType" required><option value="Barangay Captain">Barangay Captain</option><option value="Mayor / Municipal Official">Mayor / Municipal Official</option><option value="Emergency Agency">Emergency Agency</option></select>
+                <label for="organizationName">Agency / office name (Emergency Agency only)</label><input id="organizationName" maxlength="180" placeholder="e.g. Municipal Disaster Risk Reduction and Management Office">
+                <label for="scopeType">Publishing scope</label><select id="scopeType"><option value="Barangay">Barangay</option><option value="Municipality">Municipality-wide</option></select>
+                <label for="barangayId">Authorized barangay</label><select id="barangayId"><option value="">Select barangay</option></select>
+                <button type="submit" class="primary-button" id="createPublisher">Create Pending Appointment</button><p id="publisherMessage" class="message" role="status" aria-live="polite"></p>
+            </form>
+        </article>
+        <article class="governance-panel">
+            <div class="section-heading"><h2>Official appointments</h2><button id="refreshPublishers" type="button">Refresh</button></div>
+            <div id="publisherList" class="record-list">Loading…</div>
+        </article>
+    </section>
+    <section class="governance-panel approval-panel">
+        <div class="section-heading"><h2>Announcements awaiting approval</h2><button id="refreshAnnouncements" type="button">Refresh</button></div>
+        <div id="pendingAnnouncements" class="record-list">Loading…</div>
+    </section>
+</main>
+</body></html>

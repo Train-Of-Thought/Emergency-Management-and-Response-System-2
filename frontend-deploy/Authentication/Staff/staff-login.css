@@ -1,0 +1,141 @@
+/* ============================== STAFF LOGIN PAGE ============================== */
+
+.staff-login-page {
+    min-height: 100vh;
+    background: #f3f7f9;
+    color: #24364b;
+}
+
+.staff-login-header {
+    min-height: 76px;
+    padding: 14px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #173c61;
+    color: #ffffff;
+}
+
+.staff-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.staff-brand > span {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #c94c4c;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.staff-brand strong,
+.staff-brand small {
+    display: block;
+}
+
+.staff-brand small {
+    color: #dce8ef;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.staff-login-header > a:last-child {
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.staff-login-main {
+    width: 90%;
+    max-width: 480px;
+    margin: 70px auto;
+}
+
+.staff-login-card {
+    padding: 34px;
+    border: 1px solid #e0e8ed;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 8px 28px #173c6112;
+}
+
+.staff-eyebrow {
+    color: #c94c4c;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.staff-login-card h1 {
+    margin: 8px 0;
+    color: #173c61;
+    font-size: 29px;
+}
+
+.staff-description,
+.staff-security-note {
+    color: #71808d;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.staff-login-card form {
+    margin-top: 24px;
+}
+
+.staff-login-card label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #34495c;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.staff-login-card input {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 1px solid #d5dfe6;
+    border-radius: 7px;
+    outline: none;
+    font: inherit;
+}
+
+.staff-login-card input:focus {
+    border-color: #299aab;
+    box-shadow: 0 0 0 3px #299aab1f;
+}
+
+.staff-login-card form p {
+    min-height: 22px;
+    margin: 10px 0;
+    color: #b52f36;
+    font-size: 12px;
+}
+
+.staff-login-card button {
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: 7px;
+    background: #173c61;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.staff-login-card button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.staff-security-note {
+    margin-top: 18px;
+    text-align: center;
+}

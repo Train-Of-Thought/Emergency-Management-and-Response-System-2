@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Verification | EMRS</title>
+    <link rel="stylesheet" href="../../shared/css/global.css">
+    <link rel="stylesheet" href="register.css">
+<script src="/shared/js/api-config.js"></script>
+</head>
+<body class="registration-page">
+
+    <!-- ==================== VERIFICATION HEADER ==================== -->
+    <header class="registration-header">
+        <a href="../../Landing/index.html" class="auth-brand">
+            <span class="brand-icon">+</span>
+            <span class="brand-text">
+                <strong>EMRS</strong>
+                <small>Emergency Management and Response System · Minglanilla, Cebu</small>
+            </span>
+        </a>
+        <span class="lgu-label">LGU</span>
+        <div class="registration-heading">
+            <h1>Identity Verification (KYC)</h1>
+            <div class="progress-label">
+                <span>Step 2 of 2 — Verify identity</span>
+                <span>92%</span>
+            </div>
+            <div class="progress-track">
+                <span class="progress-full"></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="registration-main">
+        <section class="why-verify">
+            <span class="why-icon">!</span>
+            <div>
+                <h2>Why we verify</h2>
+                <p>Identity verification can help reduce false emergency reports and confirm resident identity. Submissions must be reviewed by authorized personnel.</p>
+            </div>
+        </section>
+
+        <form id="verificationForm" class="registration-card verification-card" novalidate>
+            <div class="form-section" id="mobileVerificationSection">
+                <label for="registrationOtp">Mobile Number Verification <span class="required">*</span></label>
+                <p class="field-description">Enter the six-digit verification code sent to your registered mobile number.</p>
+                <div class="otp-entry-row">
+                    <input type="text" id="registrationOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code">
+                    <button type="button" id="verifyOtpButton">Verify Code</button>
+                </div>
+                <button type="button" id="resendOtpButton" class="resend-otp-button">Send / Resend Code</button>
+                <p id="otpMessage" class="form-message" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="form-section">
+                <label for="idType">Government / Valid ID Type <span class="required">*</span></label>
+                <select id="idType" name="idType" required>
+                    <option value="">Select ID type</option>
+                    <option value="National ID (PhilSys)">National ID (PhilSys)</option>
+                    <option value="Driver's License">Driver's License</option>
+                    <option value="UMID / SSS">UMID / SSS</option>
+                    <option value="Student / School ID">Student / School ID</option>
+                    <option value="Passport">Passport</option>
+                    <option value="Other valid ID">Other valid ID</option>
+                </select>
+                <div class="id-type-options">
+                    <button type="button" data-id-type="National ID (PhilSys)">▣ National ID</button>
+                    <button type="button" data-id-type="Driver's License">▱ Driver's License</button>
+                    <button type="button" data-id-type="UMID / SSS">▤ UMID / SSS</button>
+                    <button type="button" data-id-type="Student / School ID">◇ Student / School</button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <label for="idPhoto">ID Photo Capture <span class="required">*</span></label>
+                <div class="upload-area">
+                    <div class="camera-icon">◎</div>
+                    <strong>Upload / Take Photo of Valid ID</strong>
+                    <p>JPG or PNG • Max 5 MB • Ensure all corners are visible</p>
+                    <div class="upload-actions">
+                        <label for="idPhoto" class="upload-button">⇧ Upload</label>
+                        <label for="idCamera" class="camera-button">◎ Camera</label>
+                    </div>
+                    <input type="file" id="idPhoto" accept="image/jpeg,image/png" hidden>
+                    <input type="file" id="idCamera" accept="image/jpeg,image/png" capture="environment" hidden>
+                    <img id="imagePreview" class="image-preview" alt="Selected ID preview" hidden>
+                    <p id="fileMessage" class="form-message" role="status" aria-live="polite"></p>
+                </div>
+                <div class="sample-quality">
+                    <span></span>
+                    <strong>Sample: good lighting, no glare</strong>
+                </div>
+            </div>
+
+            <label class="consent-box">
+                <input type="checkbox" id="consent" required>
+                <span>I confirm that the uploaded identity document belongs to me and may be reviewed by an authorized EMRS Administrator for identity verification.</span>
+            </label>
+
+            <p id="verificationMessage" class="form-message" role="status" aria-live="polite"></p>
+            <button type="submit" class="submit-verification">Submit &amp; Complete Registration</button>
+            <a href="register.html" class="back-link">Back to account details</a>
+        </form>
+
+        <p class="verification-footer">♢ Identity documents are stored privately and are accessible only to authorized Administrators for verification review.</p>
+    </main>
+
+    <script src="register.js"></script>
+</body>
+</html>

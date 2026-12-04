@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ============================== DOCUMENT SETTINGS ============================== -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#11141c">
+    <title>Resident Dashboard | EMRS</title>
+
+    <!-- ============================== STYLESHEETS ============================== -->
+
+    <link rel="stylesheet" href="../shared/css/global.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="resident-dashboard.css">
+
+    <!-- ============================== PAGE SCRIPT ============================== -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="resident-dashboard.js" defer></script>
+<script src="/shared/js/api-config.js"></script>
+</head>
+<body>
+
+    <!-- ============================== RESIDENT DASHBOARD ============================== -->
+
+    <main class="resident-dashboard" id="dashboardTop">
+
+        <div class="dashboard-screen-container" id="dashboardScreens">
+
+            <!-- ============================== EMERGENCY SCREEN ============================== -->
+
+            <section class="dashboard-screen emergency-screen" id="emergencyScreen" aria-label="Emergency SOS screen">
+
+                <!-- ============================== SOS EMERGENCY BUTTON ============================== -->
+
+        <section class="sos-area" aria-labelledby="sosHeading">
+            <button
+                type="button"
+                class="sos-button"
+                id="sosButton"
+                aria-label="Press and hold for three seconds to start the emergency SOS countdown"
+            >
+                <span class="sos-progress-ring" id="sosProgressRing" aria-hidden="true"></span>
+                <span class="sos-symbol" aria-hidden="true">!</span>
+                <span class="sos-title" id="sosHeading" data-i18n="sosTitle">EMERGENCY SOS</span>
+                <span class="sos-subtitle" data-i18n="pressHold">PRESS AND HOLD</span>
+                <span class="sos-hold-label" id="sosHoldLabel" data-i18n="holdThree">Hold for 3 seconds</span>
+            </button>
+
+            <p class="sos-instruction" id="sosInstruction">
+                Hold the button to start a short countdown before your SOS alert is sent to the Dispatcher.
+            </p>
+        </section>
+
+                <!-- ============================== TOP BAR ============================== -->
+
+        <header class="top-bar">
+            <a href="../Landing/index.html" class="resident-brand">
+                <span class="brand-symbol">E</span>
+                <span class="brand-information">
+                    <strong>EMRS</strong>
+                    <small>Resident Dashboard</small>
+                </span>
+            </a>
+
+            <div class="top-bar-actions">
+                <span class="connection-status" id="residentConnectionStatus">
+                    <span class="connection-dot"></span>
+                    Checking session...
+                </span>
+
+                <button type="button" class="top-icon-button" id="notificationButton" data-action="alerts" aria-label="View notifications" title="Notifications">
+                    <span aria-hidden="true">♧</span>
+                    <span class="notification-indicator" hidden></span>
+                </button>
+
+                <label class="dashboard-preference-label" for="dashboardLanguageSelect" data-i18n="language">Language</label>
+                <select class="dashboard-preference-select" id="dashboardLanguageSelect" aria-label="Dashboard language">
+                    <option value="en">English</option><option value="fil">Filipino</option><option value="ceb">Cebuano</option>
+                </select>
+                <button type="button" class="dashboard-view-toggle" id="dashboardViewToggle">Simplified View</button>
+                <button type="button" class="logout-button" id="residentLogoutButton">Log Out</button>
+            </div>
+        </header>
+
+                <!-- ============================== WELCOME HEADER ============================== -->
+
+        <section class="welcome-section">
+            <div class="welcome-text">
+                <p class="greeting" id="greetingText">Good evening,</p>
+                <h1 id="residentName">Resident</h1>
+                <p class="resident-location" id="residentLocation">Loading resident profile...</p>
+            </div>
+        </section>
+
+                <button type="button" class="screen-switch-button" data-screen-target="servicesScreen">
+                    <span data-i18n="exploreServices">Explore Resident Services</span>
+                    <span aria-hidden="true">↓</span>
+                </button>
+            </section>
+
+            <!-- ============================== RESIDENT SERVICES SCREEN ============================== -->
+
+            <section class="dashboard-screen services-screen" id="servicesScreen" aria-label="Resident services screen">
+
+                <div class="services-screen-heading">
+                    <div>
+                        <p class="section-eyebrow">YOUR EMRS SERVICES</p>
+                        <h1 data-i18n="residentServices">Resident Services</h1>
+                        <p>Choose a service to view its details and available information.</p>
+                    </div>
+                    <button type="button" class="screen-switch-button compact-switch" data-screen-target="emergencyScreen">
+                        <span aria-hidden="true">↑</span> Back to SOS
+                    </button>
+                </div>
+
+                <!-- ============================== APP FEATURE ICONS ============================== -->
+
+        <section class="feature-section" aria-labelledby="featureHeading">
+            <div class="section-heading">
+                <div>
+                    <p class="section-eyebrow">YOUR EMRS SERVICES</p>
+                    <h2 id="featureHeading" data-i18n="quickAccess">Quick Access</h2>
+                </div>
+            </div>
+
+            <div class="feature-grid">
+                <button type="button" class="feature-button" data-feature="reports" data-action="reports">
+                    <span class="feature-icon reports-icon" aria-hidden="true">▤</span>
+                    <span class="feature-name">My Reports</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="alerts" data-action="alerts">
+                    <span class="feature-icon alerts-icon" aria-hidden="true">♧</span>
+                    <span class="feature-name">Alerts</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="announcements">
+                    <span class="feature-icon announcements-icon" aria-hidden="true">▣</span>
+                    <span class="feature-name">Announcements</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="preparedness">
+                    <span class="feature-icon preparedness-icon" aria-hidden="true">◇</span>
+                    <span class="feature-name">Preparedness</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="household">
+                    <span class="feature-icon household-icon" aria-hidden="true">♙</span>
+                    <span class="feature-name">Household</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="community-map">
+                    <span class="feature-icon map-icon" aria-hidden="true">⌖</span>
+                    <span class="feature-name">Community Map</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="evacuation-centers">
+                    <span class="feature-icon evacuation-icon" aria-hidden="true">⌂</span>
+                    <span class="feature-name">Evacuation</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="assistance">
+                    <span class="feature-icon assistance-icon" aria-hidden="true">♡</span>
+                    <span class="feature-name">Assistance</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="hazard-watch">
+                    <span class="feature-icon hazard-icon" aria-hidden="true">⚑</span>
+                    <span class="feature-name">Hazard Watch</span>
+                </button>
+
+                <button type="button" class="feature-button" data-feature="profile" data-action="profile">
+                    <span class="feature-icon profile-icon" aria-hidden="true">♙</span>
+                    <span class="feature-name">My Profile</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================== RESIDENT CONTENT ============================== -->
+
+        <section class="lower-content">
+
+            <!-- ============================== INCIDENT TRACKING ============================== -->
+
+            <section class="report-card" id="myReportsSection" aria-labelledby="reportHeading">
+                <div class="report-header">
+                    <div>
+                        <p class="section-eyebrow">PERSONAL ACTIVITY</p>
+                        <h2 id="reportHeading">My Emergency Reports</h2>
+                        <p class="report-details">Reports submitted through your resident account</p>
+                    </div>
+                </div>
+
+                <div id="residentReportHistory" class="resident-report-history">
+                    <p class="tracking-note">Loading your report history...</p>
+                </div>
+            </section>
+
+            <!-- ============================== EMERGENCY HOTLINE ============================== -->
+
+            <a href="tel:0322730000" class="hotline-card" id="hotlineCard" aria-label="Call the displayed emergency hotline">
+                <span class="hotline-icon" aria-hidden="true">☎</span>
+                <span class="hotline-information">
+                    <strong>Need to talk? Call hotline</strong>
+                    <span>(032) 273-0000 · 24/7 MDRRMO</span>
+                </span>
+                <span class="hotline-arrow" aria-hidden="true">›</span>
+            </a>
+
+        </section>
+
+        <!-- ============================== FOOTER NOTICE ============================== -->
+
+        <footer class="resident-footer">
+            <p>Emergency Management and Response System · Minglanilla, Cebu</p>
+            <p>Academic prototype only. Verify emergency contact details before deployment.</p>
+        </footer>
+
+            </section>
+
+            <!-- ============================== SOS RESPONSE TRACKING SCREEN ============================== -->
+
+            <section class="dashboard-screen sos-tracking-screen" id="sosTrackingScreen" aria-label="Emergency response tracking">
+                <div class="sos-tracking-heading">
+                    <p class="section-eyebrow">EMERGENCY RESPONSE</p>
+                    <h1>Live SOS Tracking</h1>
+                    <p>Follow the status of your emergency alert and the response unit assigned by the Dispatcher.</p>
+                </div>
+
+                <section class="sos-tracking-card" aria-live="polite">
+                    <div class="sos-tracking-card-heading">
+                        <div>
+                            <p class="section-eyebrow">YOUR SOS ALERT</p>
+                            <h2 id="sosTrackingReference">No active SOS alert</h2>
+                        </div>
+                        <span class="sos-tracking-status" id="sosTrackingStatus">Waiting</span>
+                    </div>
+                    <p class="sos-tracking-message" id="sosTrackingMessage">Your latest SOS alert and response progress will appear here.</p>
+                    <div class="sos-tracking-timeline" id="sosTrackingTimeline">
+                        <span class="tracking-step active">Alert sent</span>
+                        <span class="tracking-step">Dispatcher review</span>
+                        <span class="tracking-step">Unit assigned</span>
+                        <span class="tracking-step">En route</span>
+                        <span class="tracking-step">On scene</span>
+                        <span class="tracking-step">Response completed</span>
+                    </div>
+                    <div class="sos-tracking-unit" id="sosTrackingUnit">No response unit has been assigned yet.</div>
+                </section>
+
+                <section class="sos-tracking-map-card">
+                    <div class="sos-tracking-map-heading">
+                        <div>
+                            <h2>Response Location Map</h2>
+                            <p id="sosTrackingMapStatus">Waiting for SOS location and response-unit updates.</p>
+                        </div>
+                        <button type="button" id="refreshSOSTrackingButton">Refresh</button>
+                    </div>
+                    <div class="sos-tracking-map" id="sosTrackingMap" role="application" aria-label="Map showing your reported location and assigned response unit"></div>
+                    <p class="sos-tracking-updated" id="sosTrackingUpdated">Location updates appear when GPS is available and sharing is enabled.</p>
+                </section>
+                <button type="button" class="sos-tracking-back-button" data-screen-target="emergencyScreen">Back to Home</button>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- ============================== SOS COUNTDOWN DIALOG ============================== -->
+
+    <div class="sos-overlay" id="sosOverlay" role="dialog" aria-modal="true" aria-labelledby="countdownTitle" hidden>
+        <div class="sos-dialog">
+            <span class="countdown-icon" aria-hidden="true">!</span>
+            <p class="section-eyebrow">EMERGENCY SOS</p>
+            <h2 id="countdownTitle">Sending emergency alert</h2>
+            <p class="countdown-message" id="countdownMessage">Your SOS alert will be sent to the Dispatcher in:</p>
+            <strong class="countdown-number" id="countdownNumber" aria-live="assertive">5</strong>
+            <div class="countdown-progress" aria-hidden="true"><span id="countdownProgressBar"></span></div>
+            <label for="residentSOSCategory">Emergency type (optional)</label>
+            <select id="residentSOSCategory"><option value="">Not sure / Skip for now</option></select>
+            <textarea id="residentSOSCategoryDescription" rows="2" maxlength="500" placeholder="Briefly describe the emergency" hidden></textarea>
+            <p class="countdown-location" id="countdownLocation">Checking your location...</p>
+            <button type="button" class="cancel-sos-button" id="cancelSOSButton">Cancel alert</button>
+            <button type="button" class="view-sos-tracking-button" id="viewSOSTrackingButton" hidden>View live response tracking</button>
+        </div>
+    </div>
+
+
+    <!-- ============================== RESIDENT FEATURE WORKSPACE ============================== -->
+
+    <div class="feature-overlay" id="featureOverlay" role="dialog" aria-modal="true" aria-labelledby="featureDialogTitle" hidden>
+        <section class="feature-dialog">
+            <div class="feature-dialog-header">
+                <div>
+                    <p class="section-eyebrow">EMRS RESIDENT SERVICES</p>
+                    <h2 id="featureDialogTitle">Resident Service</h2>
+                </div>
+                <button type="button" class="feature-close-button" id="closeFeatureButton" aria-label="Close feature">×</button>
+            </div>
+            <div class="feature-dialog-content" id="featureDialogContent"></div>
+        </section>
+    </div>
+
+    <!-- ============================== DEMONSTRATION MESSAGE ============================== -->
+
+    <div class="demo-toast" id="demoToast" role="status" aria-live="polite"></div>
+
+    <!-- ============================== BOTTOM APP NAVIGATION ============================== -->
+
+    <nav class="bottom-navigation" aria-label="Main navigation">
+        <button type="button" class="bottom-nav-item active" data-screen-target="emergencyScreen" aria-current="page">
+            <span aria-hidden="true">⌂</span>
+            <small data-i18n="home">Home</small>
+        </button>
+        <button type="button" class="bottom-nav-item" data-screen-target="sosTrackingScreen" id="sosTrackingNavButton">
+            <span aria-hidden="true">⌖</span>
+            <small data-i18n="sosTrack">SOS Track</small>
+        </button>
+        <button type="button" class="bottom-nav-item" data-feature="community">
+            <span aria-hidden="true">⌖</span>
+            <small data-i18n="community">Community</small>
+        </button>
+        <button type="button" class="bottom-nav-item" data-action="alerts">
+            <span aria-hidden="true">♧</span>
+            <small data-i18n="alerts">Alerts</small>
+        </button>
+        <button type="button" class="bottom-nav-item" data-action="profile">
+            <span aria-hidden="true">♙</span>
+            <small data-i18n="profile">Profile</small>
+        </button>
+    </nav>
+
+    <script src="../shared/js/dashboard-preferences.js"></script>
+    <script src="../shared/js/session-monitor.js"></script>
+</body>
+</html>

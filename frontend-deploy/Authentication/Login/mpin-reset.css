@@ -1,0 +1,44 @@
+/* ============================== MPIN RESET FORM ============================== */
+
+#mpinResetForm label {
+    display: block;
+    margin: 14px 0 7px;
+    color: #52667b;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+#mpinResetForm input {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #d8e1ed;
+    border-radius: 10px;
+    outline: none;
+    color: #172d45;
+    font: inherit;
+}
+
+#mpinResetForm input:focus {
+    border-color: #1553b7;
+    box-shadow: 0 0 0 3px #1553b71a;
+}
+
+#mpinResetForm button {
+    width: 100%;
+    margin-top: 15px;
+}
+
+#mpinResetForm button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.reset-back-link {
+    display: block;
+    margin-top: 16px;
+    color: #1553b7;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+}
