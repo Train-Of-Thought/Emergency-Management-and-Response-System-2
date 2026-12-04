@@ -83,10 +83,9 @@ router.post('/logout', requireTrustedOrigin, requireCsrfToken, async (req, res) 
         res.clearCookie('emrs.sid', {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             path: '/'
         });
-        clearCsrfCookie(res);
 
         /* ============================== CONFIRM LOGOUT ============================== */
 

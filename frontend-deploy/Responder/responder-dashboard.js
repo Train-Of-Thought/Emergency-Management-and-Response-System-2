@@ -252,6 +252,71 @@ async function responderRequest(path, options = {}) {
 }
 
 
+/* ============================== RESPONDER LOGOUT ============================== */
+
+async function logoutResponder() {
+    const button = document.getElementById('responderLogoutButton');
+
+    if (!button) return;
+
+    const confirmed = window.confirm(
+        'Are you sure you want to log out of your Responder account?'
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = 'Logging Out...';
+
+    try {
+        await responderRequest('/api/session/logout', {
+            method: 'POST'
+        });
+
+        /* ============================== STOP GPS SHARING ============================== */
+
+        activeWatches.forEach((watchId, assignmentId) => {
+            stopResponderLocation(assignmentId);
+        });
+
+        sessionStorage.removeItem(RESPONDER_GPS_STORAGE_KEY);
+
+        /* ============================== STOP ASSIGNMENT POLLING ============================== */
+
+        if (responderPollTimer) {
+            clearInterval(responderPollTimer);
+            responderPollTimer = null;
+        }
+
+        /* ============================== CLEAR MAPS ============================== */
+
+        clearResponderMaps();
+
+        /* ============================== REDIRECT ============================== */
+
+        window.location.replace('../Landing/index.html');
+
+    } catch (error) {
+        showResponderAlert(
+            error.message || 'Unable to log out. Please try again.'
+        );
+
+        button.disabled = false;
+        button.textContent = 'Log Out';
+    }
+}
+
+/* ============================== LOGOUT BUTTON INITIALIZATION ============================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+    const logoutButton = document.getElementById('responderLogoutButton');
+
+    if (logoutButton) {
+        logoutButton.addEventListener('click', logoutResponder);
+    }
+});
+
+
 /* ============================== RESPONDER ALERTS ============================== */
 
 function showResponderAlert(message) {
