@@ -1,3 +1,4 @@
+
 /* ============================== SESSION ROUTES ============================== */
 
 /* ============================== IMPORT DEPENDENCIES ============================== */
@@ -60,49 +61,63 @@ router.post(
 
 /* ============================== LOGOUT ============================== */
 
-router.post('/logout', requireTrustedOrigin, requireCsrfToken, async (req, res) => {
-    try {
-        /* ============================== CHECK AUTHENTICATION ============================== */
+router.post(
+    '/logout',
+    requireTrustedOrigin,
+    requireCsrfToken,
+    async (req, res) => {
+        try {
+            /* ============================== CHECK AUTHENTICATION ============================== */
 
-        if (
-            !req.session ||
-            req.session.isAuthenticated !== true
-        ) {
-            return res.status(401).json({
+            if (
+                !req.session ||
+                req.session.isAuthenticated !== true
+            ) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Authentication is required.'
+                });
+            }
+
+            /* ============================== DESTROY SERVER SESSION ============================== */
+
+            await sessionService.destroySession(req);
+
+            /* ============================== CLEAR SESSION COOKIE ============================== */
+
+            res.clearCookie('emrs.sid', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: process.env.NODE_ENV === 'production'
+                    ? 'none'
+                    : 'lax',
+                path: '/'
+            });
+
+            /* ============================== CLEAR CSRF COOKIE ============================== */
+
+            clearCsrfCookie(res);
+
+            /* ============================== CONFIRM LOGOUT ============================== */
+
+            return res.status(200).json({
+                success: true,
+                message: 'You have successfully logged out.'
+            });
+
+        } catch (error) {
+            console.error(
+                'Logout error:',
+                error.message
+            );
+
+            return res.status(500).json({
                 success: false,
-                message: 'Authentication is required.'
+                message: 'Unable to complete logout.'
             });
         }
-
-        /* ============================== DESTROY SERVER SESSION ============================== */
-
-        await sessionService.destroySession(req);
-
-        /* ============================== CLEAR SESSION COOKIE ============================== */
-
-        res.clearCookie('emrs.sid', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-            path: '/'
-        });
-
-        /* ============================== CONFIRM LOGOUT ============================== */
-
-        return res.status(200).json({
-            success: true,
-            message: 'You have successfully logged out.'
-        });
-
-    } catch (error) {
-        console.error('Logout error:', error.message);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Unable to complete logout.'
-        });
     }
-});
+);
 
 /* ============================== EXPORT ROUTER ============================== */
 
