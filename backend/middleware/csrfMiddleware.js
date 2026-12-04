@@ -9,7 +9,7 @@ const CSRF_COOKIE_NAME = 'emrs.csrf';
 const CSRF_COOKIE_OPTIONS = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     path: '/'
 };
 
