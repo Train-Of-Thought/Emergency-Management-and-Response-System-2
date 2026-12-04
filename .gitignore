@@ -32,3 +32,4 @@ backend/storage/identity-documents/*
 # ==============================
 .DS_Store
 Thumbs.db
+.neon
