@@ -755,3 +755,37 @@
         align-items: flex-start;
     }
 }
+
+/* ============================== RESPONDER LOGOUT BUTTON ============================== */
+
+.responder-logout-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 18px;
+    margin-left: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    background: transparent;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.responder-logout-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #ffffff;
+}
+
+.responder-logout-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.responder-logout-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
