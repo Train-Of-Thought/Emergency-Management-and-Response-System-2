@@ -12,5 +12,5 @@
 
     window.EMRS_API_BASE_URL = isLocalEnvironment
         ? 'http://127.0.0.1:3000'
-        : 'https://YOUR-RENDER-BACKEND.onrender.com';
+        : 'https://emrs-backend-jm9y.onrender.com';
 })();
