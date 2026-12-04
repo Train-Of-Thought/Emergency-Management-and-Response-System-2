@@ -1,3 +1,4 @@
+
 /* ============================== RESPONDER WORKSPACE CONFIGURATION ============================== */
 
 const RESPONDER_API_BASE = window.EMRS_API_BASE_URL || 'http://127.0.0.1:3000';
@@ -259,14 +260,7 @@ async function logoutResponder() {
 
     if (!button) return;
 
-    const confirmed = window.confirm(
-        'Are you sure you want to log out of your Responder account?'
-    );
-
-    if (!confirmed) return;
-
     button.disabled = true;
-    button.textContent = 'Logging Out...';
 
     try {
         await responderRequest('/api/session/logout', {
@@ -280,6 +274,7 @@ async function logoutResponder() {
         });
 
         sessionStorage.removeItem(RESPONDER_GPS_STORAGE_KEY);
+        sessionStorage.removeItem('emrs.csrfToken');
 
         /* ============================== STOP ASSIGNMENT POLLING ============================== */
 
@@ -294,7 +289,7 @@ async function logoutResponder() {
 
         /* ============================== REDIRECT ============================== */
 
-        window.location.replace('../Landing/index.html');
+        window.location.href = '../Landing/index.html';
 
     } catch (error) {
         showResponderAlert(
@@ -305,6 +300,7 @@ async function logoutResponder() {
         button.textContent = 'Log Out';
     }
 }
+
 
 /* ============================== LOGOUT BUTTON INITIALIZATION ============================== */
 
