@@ -167,6 +167,17 @@ function responderPopup(title, description) {
 /* ============================== API SECURITY ============================== */
 
 async function responderGetCsrf() {
+    /* ============================== REUSE EXISTING LOGIN TOKEN ============================== */
+
+    const storedToken = sessionStorage.getItem('emrs.csrfToken');
+
+    if (storedToken) {
+        responderCsrfToken = storedToken;
+        return responderCsrfToken;
+    }
+
+    /* ============================== REQUEST INITIAL TOKEN ============================== */
+
     const response = await fetch(
         `${RESPONDER_API_BASE}/api/csrf/token`,
         {
@@ -185,8 +196,15 @@ async function responderGetCsrf() {
 
     responderCsrfToken = data.csrfToken;
 
+    sessionStorage.setItem(
+        'emrs.csrfToken',
+        responderCsrfToken
+    );
+
     return responderCsrfToken;
 }
+
+/* ============================== API REQUEST ============================== */
 
 async function responderRequest(path, options = {}) {
     const method = (options.method || 'GET').toUpperCase();
@@ -203,7 +221,7 @@ async function responderRequest(path, options = {}) {
         headers['X-CSRF-Token'] = await responderGetCsrf();
     }
 
-    let response = await fetch(
+    const response = await fetch(
         `${RESPONDER_API_BASE}${path}`,
         {
             ...options,
@@ -214,30 +232,7 @@ async function responderRequest(path, options = {}) {
         }
     );
 
-    let data = await response.json().catch(() => ({}));
-
-    if (
-        response.status === 403 &&
-        method !== 'GET' &&
-        data.message === 'CSRF token validation failed.'
-    ) {
-        responderCsrfToken = '';
-
-        headers['X-CSRF-Token'] = await responderGetCsrf();
-
-        response = await fetch(
-            `${RESPONDER_API_BASE}${path}`,
-            {
-                ...options,
-                method,
-                headers,
-                credentials: 'include',
-                cache: 'no-store'
-            }
-        );
-
-        data = await response.json().catch(() => ({}));
-    }
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
         const error = new Error(
