@@ -182,9 +182,11 @@ function requireCsrfToken(req, res, next) {
 
 /* ============================== TRUSTED ORIGIN VALIDATION ============================== */
 
+
 function requireTrustedOrigin(req, res, next) {
     const trustedOrigin = process.env.FRONTEND_ORIGIN;
     const requestOrigin = req.get('Origin');
+    const requestReferer = req.get('Referer');
 
     if (!trustedOrigin) {
         console.error('FRONTEND_ORIGIN is missing.');
@@ -195,7 +197,27 @@ function requireTrustedOrigin(req, res, next) {
         });
     }
 
-    if (!requestOrigin || requestOrigin !== trustedOrigin) {
+    let verifiedOrigin = null;
+
+    /* ============================== VERIFY ORIGIN HEADER ============================== */
+
+    if (requestOrigin) {
+        verifiedOrigin = requestOrigin;
+    }
+
+    /* ============================== GET REQUEST REFERER FALLBACK ============================== */
+
+    else if (req.method === 'GET' && requestReferer) {
+        try {
+            verifiedOrigin = new URL(requestReferer).origin;
+        } catch (error) {
+            verifiedOrigin = null;
+        }
+    }
+
+    /* ============================== ENFORCE TRUSTED ORIGIN ============================== */
+
+    if (!verifiedOrigin || verifiedOrigin !== trustedOrigin) {
         return res.status(403).json({
             success: false,
             message: 'Request origin is not authorized.'
@@ -204,6 +226,7 @@ function requireTrustedOrigin(req, res, next) {
 
     return next();
 }
+
 
 /* ============================== EXPORT MIDDLEWARE ============================== */
 
