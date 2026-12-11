@@ -91,27 +91,16 @@ async function updateAssignmentProgress(userId, dispatchId, status, notes) {
 
         const current = assignment.rows[0];
         const requestedStatus = status;
-        /* SOS completion requires the lead Responder and every still-active deployed Responder to be on scene. */
+        /* SOS field completion is controlled by the designated lead Responder, not Personnel or caller confirmation. */
         if (status === 'Completed' && current.sos_alert_id) {
-            const fieldReadiness = await client.query(
-                `SELECT COUNT(*) FILTER (WHERE is_lead = TRUE)::integer AS lead_count,
-                        COUNT(*) FILTER (WHERE is_lead = TRUE AND assignment_status = 'On Scene')::integer AS lead_on_scene_count,
-                        COUNT(*) FILTER (WHERE assignment_status NOT IN ('On Scene', 'Unable to Respond', 'Completed'))::integer AS pending_count,
-                        COUNT(*) FILTER (WHERE assignment_status = 'On Scene')::integer AS on_scene_count
-                 FROM public.dispatch_responders WHERE dispatch_id = $1`, [dispatchId]
-            );
-            const readiness = fieldReadiness.rows[0] || {};
-            if (Number(readiness.lead_count || 0) < 1 || Number(readiness.lead_on_scene_count || 0) < 1 || Number(readiness.pending_count || 0) > 0 || Number(readiness.on_scene_count || 0) < 1) {
-                await client.query('ROLLBACK');
-                return { success: false, reason: 'responder_arrival_pending' };
-            }
-            status = 'Awaiting Confirmation';
+            await client.query('ROLLBACK');
+            return { success: false, reason: 'responder_completion_required' };
         }
         const allowedNext = {
             Assigned: ['Acknowledged', 'Unable to Respond'],
             Acknowledged: ['En Route', 'Unable to Respond'],
             'En Route': ['On Scene'],
-            'On Scene': ['Completed', 'Awaiting Confirmation']
+            'On Scene': ['Completed']
         };
         if (!(allowedNext[current.dispatch_status] || []).includes(status)) {
             await client.query('ROLLBACK');

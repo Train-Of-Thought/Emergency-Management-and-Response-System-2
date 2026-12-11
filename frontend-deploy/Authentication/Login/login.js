@@ -10,7 +10,7 @@ const mobileInput = document.getElementById('mobileNumber');
 const loginParams = new URLSearchParams(window.location.search);
 if (loginParams.get('mobile')) mobileInput.value = loginParams.get('mobile');
 if (loginParams.get('registered') === '1') {
-    loginMessage.textContent = 'Registration complete. Your account is ready; identity verification will remain Pending until reviewed by an Administrator.';
+    loginMessage.textContent = 'Registration submitted. You can use Guest features while an Administrator reviews your identity verification. Resident access becomes available after approval.';
     loginMessage.className = 'form-message success';
 } else if (loginParams.get('reset') === '1') {
     loginMessage.textContent = 'Your MPIN has been reset. Sign in using your new four-digit MPIN.';
@@ -96,7 +96,17 @@ async function submitLogin() {
             body: JSON.stringify({ mobileNumber, mpin: enteredPin })
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.message || 'Unable to sign in.');
+        if (!response.ok) {
+            if (data.reason === 'identity_verification_not_approved' && data.guestAccessAvailable) {
+                showMessage(data.message || 'Your identity verification is awaiting Administrator approval. You can continue using Guest features.', 'error');
+                loginButton.disabled = true;
+                window.setTimeout(function () {
+                    window.location.href = '../../Guest/guest-dashboard.html?access=pending';
+                }, 1800);
+                return;
+            }
+            throw new Error(data.message || 'Unable to sign in.');
+        }
         sessionStorage.setItem('emrs.csrfToken', data.csrfToken);
         window.location.href = '../../Resident/resident-dashboard.html';
     } catch (error) {

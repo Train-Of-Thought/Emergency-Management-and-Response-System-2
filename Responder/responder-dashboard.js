@@ -783,6 +783,47 @@ async function updateResponderStatus(assignmentId, status) {
 }
 
 
+/* ============================== RESPONDER FIELD COMPLETION ============================== */
+
+async function completeResponderAssignment(assignment) {
+    const assignmentId = Number(assignment.dispatch_responder_id);
+    let outcome;
+    if (assignment.is_lead) {
+        const selected = window.prompt(
+            'Select the field outcome by entering its number:\n1 - Resolved\n2 - Stabilized and transferred\n3 - Further assistance required\n4 - Unable to resolve'
+        );
+        const outcomes = {
+            '1': 'Resolved',
+            '2': 'Stabilized and transferred',
+            '3': 'Further assistance required',
+            '4': 'Unable to resolve'
+        };
+        outcome = outcomes[String(selected || '').trim()];
+        if (!outcome) return;
+    } else {
+        const confirmed = window.confirm(
+            'Confirm that you have finished your field deployment? The lead Responder remains responsible for the overall field outcome.'
+        );
+        if (!confirmed) return;
+    }
+
+    const notes = window.prompt('Optional completion notes:') || '';
+    try {
+        const result = await responderRequest(
+            `/api/responder/assignments/${assignmentId}/complete`,
+            {
+                method: 'POST',
+                body: JSON.stringify({ outcome, notes })
+            }
+        );
+        showResponderAlert(result.message || 'Field completion recorded.');
+        await loadResponderAssignments();
+    } catch (error) {
+        showResponderAlert(error.message);
+    }
+}
+
+
 /* ============================== GPS BUTTON STATE ============================== */
 
 function syncResponderGpsButton(assignmentId) {
@@ -1433,6 +1474,17 @@ function renderResponderAssignments() {
                 'Mark On Scene',
                 'On Scene'
             );
+        }
+
+        if (assignment.assignment_status === 'On Scene') {
+            const finishButton = document.createElement('button');
+            finishButton.type = 'button';
+            finishButton.textContent = assignment.is_lead
+                ? 'Complete Field Operation'
+                : 'Finish My Deployment';
+            finishButton.className = 'primary';
+            finishButton.addEventListener('click', () => completeResponderAssignment(assignment));
+            actions.appendChild(finishButton);
         }
 
         if (

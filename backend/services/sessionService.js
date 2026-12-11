@@ -469,7 +469,12 @@ async function createAuthenticatedSession(req, user, policy) {
             `SELECT
                 user_id,
                 role_id,
-                account_status
+                account_status,
+                (SELECT iv.verification_status
+                 FROM public.identity_verifications iv
+                 WHERE iv.user_id = users.user_id
+                 ORDER BY iv.submitted_at DESC, iv.verification_id DESC
+                 LIMIT 1) AS identity_status
              FROM public.users
              WHERE user_id = $1
              FOR UPDATE`,
@@ -487,6 +492,13 @@ async function createAuthenticatedSession(req, user, policy) {
             Number(account.role_id) !== Number(user.role_id)
         ) {
             throw new Error('Account is not authorized to log in.');
+        }
+
+        if (
+            Number(account.role_id) === 1 &&
+            account.identity_status !== 'Approved'
+        ) {
+            throw new Error('Resident identity verification is not approved.');
         }
 
         /* ============================== REGENERATE SESSION ID ============================== */

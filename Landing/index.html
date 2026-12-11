@@ -40,9 +40,17 @@
                 <a href="#features">Features</a>
                 <a href="#how-it-works">How It Works</a>
 
-                <a href="../Authentication/Login/login.html" class="sign-in">
+                <a id="landingSignInLink" href="../Authentication/Login/login.html" class="sign-in">
                     Sign In
                 </a>
+
+                <a id="landingDashboardLink" href="#" class="sign-in" hidden>
+                    Go to Dashboard
+                </a>
+
+                <button id="landingLogoutButton" type="button" class="sign-in" hidden>
+                    Log Out
+                </button>
             </div>
 
         </nav>
@@ -281,6 +289,7 @@
 
     </footer>
 
+    <script src="session-aware.js" defer></script>
 </body>
 
 </html>

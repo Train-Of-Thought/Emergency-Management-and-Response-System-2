@@ -296,9 +296,16 @@ function renderAssignments() {
                 ? 'En Route'
                 : item.dispatch_status === 'En Route'
                     ? 'On Scene'
-                    : item.dispatch_status === 'On Scene'
+                    : item.dispatch_status === 'On Scene' && !item.is_sos
                         ? 'Completed'
                         : null;
+
+        if (item.is_sos && item.dispatch_status === 'On Scene') {
+            const completionNotice = document.createElement('p');
+            completionNotice.className = 'personnel-completion-notice';
+            completionNotice.textContent = 'The designated lead Responder records the field outcome and completes the SOS operation. This response unit remains deployed until all assigned Responders finish.';
+            actions.appendChild(completionNotice);
+        }
 
         if (nextStatus) {
             const action = document.createElement('button');
@@ -308,7 +315,7 @@ function renderAssignments() {
                 Acknowledged: 'Acknowledge Assignment',
                 'En Route': 'Mark En Route',
                 'On Scene': 'Mark On Scene',
-                Completed: item.is_sos ? 'Request Completion · Await Caller Confirmation' : 'Complete Assignment'
+                Completed: 'Complete Assignment'
             })[nextStatus];
             action.addEventListener('click', () => updateAssignment(item.dispatch_id, nextStatus, notesField.value, action));
             actions.append(notesField, action);
@@ -482,7 +489,7 @@ async function updateAssignment(dispatchId, status, notes = '', button = null) {
         } else if (status === 'Acknowledged' && !navigator.geolocation) {
             showToast('Assignment acknowledged. This browser does not support GPS sharing.');
         } else if (effectiveStatus === 'Awaiting Confirmation') {
-            showToast('Completion requested. The Guest/Resident must confirm whether assistance was received.');
+            showToast('This is a legacy pending-confirmation record. New SOS field completion is controlled by the lead Responder.');
         } else if (effectiveStatus !== 'Acknowledged') {
             showToast(`Assignment progress updated to ${effectiveStatus}.`);
         }

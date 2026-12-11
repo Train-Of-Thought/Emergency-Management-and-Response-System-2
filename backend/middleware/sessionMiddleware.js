@@ -172,14 +172,23 @@ function requireAuthentication(policy = RESIDENT_SESSION_POLICY) {
                 account &&
                 Number(account.role_id) === Number(req.session.roleId);
 
-            if (!accountIsActive || !roleIsValid) {
+            const authenticatedRoleId = Number(req.session.roleId);
+            const residentIdentityApproved =
+                authenticatedRoleId !== ROLE_IDS.RESIDENT ||
+                (account && account.identity_status === 'Approved');
+
+            if (!accountIsActive || !roleIsValid || !residentIdentityApproved) {
                 await sessionService.destroySession(req);
 
                 clearSessionCookie(res);
 
                 return res.status(401).json({
                     success: false,
-                    message: 'Your account is not currently authorized to access EMRS.'
+                    message: 'Your account is not currently authorized to access EMRS.',
+                    reason: authenticatedRoleId === ROLE_IDS.RESIDENT && !residentIdentityApproved
+                        ? 'identity_verification_not_approved'
+                        : 'account_not_authorized',
+                    guestAccessAvailable: true
                 });
             }
 

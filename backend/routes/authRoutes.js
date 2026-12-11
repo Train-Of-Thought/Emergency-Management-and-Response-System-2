@@ -110,6 +110,19 @@ router.post(
                 });
             }
 
+            /* ============================== IDENTITY VERIFICATION NOT APPROVED ============================== */
+
+            if (result.reason === loginService.LOGIN_RESULTS.IDENTITY_NOT_APPROVED) {
+                return res.status(403).json({
+                    success: false,
+                    reason: result.reason,
+                    guestAccessAvailable: true,
+                    message: result.identityStatus === 'Rejected'
+                        ? 'Your identity verification was not approved. You can continue using Guest features while you contact the EMRS Administrator.'
+                        : 'Your account is awaiting Administrator identity verification. You can use Guest features, including Guest SOS, while your application is being reviewed.'
+                });
+            }
+
             /* ============================== INACTIVE ACCOUNT ============================== */
 
             if (

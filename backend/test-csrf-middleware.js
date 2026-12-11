@@ -49,21 +49,43 @@ async function run() {
     assert.equal(nextCalled, false);
     assert.equal(invalidResponse.statusCode, 403);
 
-    const authenticatedSession = { isAuthenticated: true, userId: 12, roleId: 1 };
-    const blockedResponse = createResponse();
-    await provideCsrfToken({ session: authenticatedSession, headers: {} }, blockedResponse);
-    assert.equal(blockedResponse.statusCode, 409);
-    assert.equal(authenticatedSession.csrfTokenHash, undefined);
-    assert.equal(blockedResponse.cookies['emrs.csrf'], undefined);
 
-    authenticatedSession.csrfTokenHash = csrfService.hashCsrfToken(token);
+    const authenticatedRecoverySession = {
+        isAuthenticated: true,
+        userId: 12,
+        roleId: 1,
+        save(callback) { callback(null); }
+    };
+
+    const authenticatedRecoveryResponse = createResponse();
+
+    await provideCsrfToken(
+        { session: authenticatedRecoverySession, headers: {} },
+        authenticatedRecoveryResponse
+    );
+
+    assert.equal(authenticatedRecoveryResponse.statusCode, 409);
+    assert.equal(authenticatedRecoverySession.csrfTokenHash, undefined);
+    assert.equal(authenticatedRecoveryResponse.cookies['emrs.csrf'], undefined);
+
+    const authenticatedSession = {
+        isAuthenticated: true,
+        userId: 12,
+        roleId: 1,
+        csrfTokenHash: csrfService.hashCsrfToken(token),
+        save(callback) { callback(null); }
+    };
+
     const authenticatedReuseResponse = createResponse();
+
     await provideCsrfToken({
         session: authenticatedSession,
         headers: { cookie: `emrs.csrf=${encodeURIComponent(token)}` }
     }, authenticatedReuseResponse);
+
     assert.equal(authenticatedReuseResponse.statusCode, 200);
     assert.equal(authenticatedReuseResponse.body.csrfToken, token);
+
 
     const cookieResponse = createResponse();
     setCsrfCookie(cookieResponse, token);
@@ -74,7 +96,7 @@ async function run() {
     console.log('PASS | Anonymous CSRF token issuance');
     console.log('PASS | Existing CSRF token reuse');
     console.log('PASS | Valid / invalid CSRF validation');
-    console.log('PASS | Authenticated sessions cannot reinitialize CSRF state');
+    console.log('PASS | Authenticated sessions reject missing CSRF cookies');
     console.log('PASS | Authenticated sessions can reuse their login-rotated token');
     console.log('PASS | CSRF cookie set / clear helpers');
 }

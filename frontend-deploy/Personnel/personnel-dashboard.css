@@ -2431,3 +2431,15 @@ a {
         animation-iteration-count: 1 !important;
     }
 }
+/* ============================== SOS COMPLETION AUTHORITY NOTICE ============================== */
+.personnel-completion-notice {
+    flex: 1 1 100%;
+    margin: 8px 0;
+    padding: 11px 13px;
+    border-left: 4px solid #d97706;
+    border-radius: 8px;
+    background: #fff7ed;
+    color: #7c2d12;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}

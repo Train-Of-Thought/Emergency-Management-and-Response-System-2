@@ -30,6 +30,60 @@ router.patch('/assignments/:assignmentId/status', requireTrustedOrigin, requireC
     }
 });
 
+router.post('/assignments/:assignmentId/complete', requireTrustedOrigin, requireCsrfToken, ...responderOnly, async (req, res) => {
+    try {
+        const assignmentId = Number(req.params.assignmentId);
+        if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+            return res.status(400).json({ success: false, message: 'Invalid deployment assignment.' });
+        }
+        const result = await responderService.completeAssignment(
+            req.session.userId,
+            assignmentId,
+            req.body.outcome,
+            req.body.notes
+        );
+        if (!result.success) {
+            const messages = {
+                not_found: 'This deployment assignment was not found.',
+                not_ready: 'You must be On Scene before finishing this deployment.',
+                outcome_required: 'The lead Responder must select the field outcome.',
+                lead_only: 'Only the designated lead Responder can decide the field outcome.',
+                invalid_outcome: 'Select a valid field outcome.',
+                decision_already_recorded: 'The lead outcome has already been recorded.'
+            };
+            return res.status(result.reason === 'not_found' ? 404 : 409).json({
+                success: false, reason: result.reason,
+                message: messages[result.reason] || 'The field completion could not be recorded.'
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            ...result,
+            message: result.dispatchCompleted
+                ? (result.alertCompleted ? 'Field operation completed. All deployments are closed and available resources have been restored.' : 'Your response team has completed this dispatch. Other active response units remain assigned to the incident.')
+                : 'Your completion has been recorded. The dispatch remains active until the lead decision and all assigned responders are complete.'
+        });
+    } catch (error) {
+    console.error('RESPONDER COMPLETION DEBUG:', {
+        message: error.message,
+        code: error.code,
+        detail: error.detail,
+        hint: error.hint,
+        position: error.position,
+        where: error.where,
+        table: error.table,
+        column: error.column,
+        constraint: error.constraint,
+        stack: error.stack
+    });
+
+    return res.status(500).json({
+        success: false,
+        message: 'Unable to complete the field operation.'
+    });
+}
+});
+
 router.get('/assignments/:assignmentId/field-reports', ...responderOnly, async (req, res) => {
     try {
         const assignmentId = Number(req.params.assignmentId);

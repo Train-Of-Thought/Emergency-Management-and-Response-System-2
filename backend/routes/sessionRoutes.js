@@ -6,6 +6,7 @@
 const express = require('express');
 
 const sessionService = require('../services/sessionService');
+const accountSecurityService = require('../services/accountSecurityService');
 
 const {
     requireTrustedOrigin,
@@ -24,6 +25,93 @@ const {
 /* ============================== INITIALIZE ROUTER ============================== */
 
 const router = express.Router();
+
+/* ============================== CURRENT AUTHENTICATED SESSION ============================== */
+
+router.get('/current', requireTrustedOrigin, async (req, res) => {
+    try {
+        if (!req.session || req.session.isAuthenticated !== true) {
+            return res.status(200).json({ success: true, authenticated: false });
+        }
+
+        const roleId = Number(req.session.roleId);
+        const policy = roleId === ROLE_IDS.RESIDENT
+            ? sessionService.RESIDENT_SESSION_POLICY
+            : sessionService.STAFF_SESSION_POLICY;
+
+        const sessionStatus = sessionService.recordMeaningfulActivity(req, policy);
+
+        if (sessionStatus.status === 'unauthenticated' || sessionStatus.status === 'expired') {
+            await sessionService.destroySession(req);
+            res.clearCookie('emrs.sid', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+                path: '/'
+            });
+            clearCsrfCookie(res);
+            return res.status(200).json({ success: true, authenticated: false });
+        }
+
+        const account = await accountSecurityService.getAccountStatus(req.session.userId);
+        const residentIdentityApproved =
+            roleId !== ROLE_IDS.RESIDENT || account?.identity_status === 'Approved';
+
+        if (!account || account.account_status !== 'Active' || Number(account.role_id) !== roleId || !residentIdentityApproved) {
+            await sessionService.destroySession(req);
+            res.clearCookie('emrs.sid', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+                path: '/'
+            });
+            clearCsrfCookie(res);
+            return res.status(200).json({
+                success: true,
+                authenticated: false,
+                guestAccessAvailable: true,
+                reason: roleId === ROLE_IDS.RESIDENT && !residentIdentityApproved
+                    ? 'identity_verification_not_approved'
+                    : 'account_not_authorized'
+            });
+        }
+
+        const dashboardByRole = {
+            [ROLE_IDS.RESIDENT]: '../Resident/resident-dashboard.html',
+            [ROLE_IDS.PERSONNEL]: '../Personnel/personnel-dashboard.html',
+            [ROLE_IDS.DISPATCHER]: '../Dispatcher/dispatcher-dashboard.html',
+            [ROLE_IDS.ADMINISTRATOR]: '../Admin/admin-dashboard.html',
+            [ROLE_IDS.RESPONDER]: '../Responder/responder-dashboard.html',
+            [ROLE_IDS.OFFICIAL_PUBLISHER]: '../Official/official-dashboard.html'
+        };
+
+        const dashboardUrl = dashboardByRole[roleId];
+        if (!dashboardUrl) {
+            await sessionService.destroySession(req);
+            res.clearCookie('emrs.sid', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+                path: '/'
+            });
+            clearCsrfCookie(res);
+            return res.status(200).json({ success: true, authenticated: false });
+        }
+
+        return res.status(200).json({
+            success: true,
+            authenticated: true,
+            roleId,
+            dashboardUrl
+        });
+    } catch (error) {
+        console.error('Current session lookup failed:', error.message);
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to check the current session.'
+        });
+    }
+});
 
 /* ============================== RESIDENT SESSION STATUS ============================== */
 

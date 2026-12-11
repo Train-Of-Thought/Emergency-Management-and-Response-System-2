@@ -21,9 +21,17 @@ async function getAccountStatus(userId) {
     }
 
     const result = await pool.query(
-        `SELECT user_id, role_id, account_status
-         FROM public.users
-         WHERE user_id = $1`,
+        `SELECT u.user_id, u.role_id, u.account_status,
+                iv_latest.identity_status
+         FROM public.users u
+         LEFT JOIN LATERAL (
+             SELECT iv.verification_status AS identity_status
+             FROM public.identity_verifications iv
+             WHERE iv.user_id = u.user_id
+             ORDER BY iv.submitted_at DESC, iv.verification_id DESC
+             LIMIT 1
+         ) iv_latest ON TRUE
+         WHERE u.user_id = $1`,
         [Number(userId)]
     );
 
@@ -32,6 +40,29 @@ async function getAccountStatus(userId) {
     }
 
     return result.rows[0];
+}
+
+/* ============================== RESIDENT IDENTITY APPROVAL CHECK ============================== */
+
+async function getResidentIdentityStatus(userId) {
+    if (!Number.isInteger(Number(userId)) || Number(userId) <= 0) {
+        throw new Error('A valid user ID is required.');
+    }
+
+    const result = await pool.query(
+        `SELECT verification_status
+         FROM public.identity_verifications
+         WHERE user_id = $1
+         ORDER BY submitted_at DESC, verification_id DESC
+         LIMIT 1`,
+        [Number(userId)]
+    );
+
+    return result.rowCount ? result.rows[0].verification_status : null;
+}
+
+async function isResidentIdentityApproved(userId) {
+    return (await getResidentIdentityStatus(userId)) === 'Approved';
 }
 
 /* ============================== ACCOUNT ACCESS CHECK ============================== */
@@ -149,6 +180,8 @@ async function suspendAccount(userId) {
 module.exports = {
     ACCOUNT_STATUSES,
     getAccountStatus,
+    getResidentIdentityStatus,
+    isResidentIdentityApproved,
     isAccountActive,
     suspendAccount
 };

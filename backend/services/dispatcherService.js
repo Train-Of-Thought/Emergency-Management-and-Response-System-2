@@ -5,7 +5,10 @@ const pool = require('../config/db');
 const REPORT_TRANSITIONS = Object.freeze({
     Pending: ['Under Assessment', 'Rejected', 'False Alarm'],
     'Under Assessment': ['Verified', 'Rejected', 'False Alarm', 'Resolved'],
-    Verified: ['Resolved', 'False Alarm']
+    Verified: ['Resolved', 'False Alarm'],
+    Dispatched: ['Resolved'],
+    Responding: ['Resolved'],
+    'On Scene': ['Resolved']
 });
 
 /* ============================== REPORT QUEUE ============================== */
@@ -67,9 +70,16 @@ async function getReportDetail(reportId) {
             [reportId]
         ),
         pool.query(
-            `SELECT d.dispatch_id, d.dispatch_status, d.assigned_at, d.dispatched_at,
-                    d.arrived_at, d.completed_at, d.notes, ru.unit_code, ru.unit_type,
-                    ru.availability_status
+            `SELECT d.dispatch_id, d.unit_id, d.dispatch_status, d.assigned_at, d.dispatched_at,
+                    d.arrived_at, d.completed_at, d.notes, d.completion_outcome,
+                    d.completion_decided_at, ru.unit_code, ru.unit_type,
+                    ru.availability_status,
+                    EXISTS (
+                        SELECT 1 FROM public.dispatch_responders dr
+                        WHERE dr.dispatch_id = d.dispatch_id
+                          AND dr.is_lead = TRUE
+                          AND dr.assignment_status NOT IN ('Completed', 'Unable to Respond')
+                    ) AS has_lead_responder
              FROM public.dispatches d JOIN public.response_units ru ON ru.unit_id = d.unit_id
              WHERE d.report_id = $1 ORDER BY d.assigned_at DESC`,
             [reportId]

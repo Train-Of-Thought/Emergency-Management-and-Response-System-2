@@ -140,7 +140,6 @@ async function provideCsrfToken(req, res) {
         });
     }
 }
-
 /* ============================== REQUIRE CSRF TOKEN ============================== */
 
 function requireCsrfToken(req, res, next) {

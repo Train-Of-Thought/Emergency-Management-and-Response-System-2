@@ -200,18 +200,17 @@ async function run() {
     scenario = 'personnel-completed';
     queryLog.length = 0;
     result = await personnelService.updateAssignmentProgress(12, 44, 'Completed', '');
-    assert.strictEqual(result.success, true);
-    assert.strictEqual(result.status, 'Awaiting Confirmation', 'Personnel completion must become a caller-confirmation request for SOS incidents.');
-    assert(queryLog.some(entry => entry.sql.includes('completion_requested_at')), 'Completion request timestamp must be persisted.');
-    assert(!queryLog.some(entry => entry.sql.includes("availability_status = 'Available'")), 'Unit must remain deployed until caller confirmation.');
-    assert.strictEqual(queryLog.find(entry => entry.sql.includes('UPDATE public.sos_alerts')).values[0], 'Awaiting Confirmation');
+    assert.strictEqual(result.success, false);
+    assert.strictEqual(result.reason, 'responder_completion_required', 'Personnel must not close an SOS field operation or request caller confirmation.');
+    assert(!queryLog.some(entry => entry.sql.includes('UPDATE public.dispatches SET dispatch_status')), 'Personnel completion must not change the SOS dispatch status.');
+    assert(!queryLog.some(entry => entry.sql.includes('UPDATE public.response_units')), 'Personnel completion must not release a deployed response unit.');
 
     scenario = 'personnel-completed-no-lead';
     queryLog.length = 0;
     result = await personnelService.updateAssignmentProgress(12, 44, 'Completed', 'Response finished.');
     assert.strictEqual(result.success, false);
-    assert.strictEqual(result.reason, 'responder_arrival_pending', 'Personnel must not request completion until the lead Responder is on scene.');
-    assert(!queryLog.some(entry => entry.sql.includes('UPDATE public.dispatches SET dispatch_status')), 'Dispatch must remain active when the lead Responder has not arrived.');
+    assert.strictEqual(result.reason, 'responder_completion_required', 'Personnel cannot substitute for the lead Responder regardless of arrival state.');
+    assert(!queryLog.some(entry => entry.sql.includes('UPDATE public.dispatches SET dispatch_status')), 'Dispatch must remain active until Responder completion.');
 
     scenario = 'gps-location';
     queryLog.length = 0;
@@ -237,8 +236,8 @@ async function run() {
     console.log('PASS | Unable to Respond requires a reason');
     console.log('PASS | Unable to Respond releases the unit for Dispatcher reassignment');
     console.log('PASS | En Route and On Scene update the Resident SOS lifecycle');
-    console.log('PASS | Personnel completion requests caller confirmation without releasing deployed resources');
-    console.log('PASS | Completion request is blocked until the lead Responder arrives');
+    console.log('PASS | Personnel cannot complete SOS field operations on behalf of the lead Responder');
+    console.log('PASS | SOS dispatch remains active until the Responder completion workflow');
     console.log('PASS | Response-unit GPS location persistence request');
     console.log('PASS | GPS updates are scoped to the assigned Personnel member and active dispatch');
     console.log('PASS | Invalid GPS coordinates are rejected before database writes');

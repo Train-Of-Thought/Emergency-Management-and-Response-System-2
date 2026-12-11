@@ -16,7 +16,7 @@ const fakeClient = {
         if (sql.includes('SELECT barangay_id FROM public.barangays')) return { rows: [{ barangay_id: 4 }], rowCount: 1 };
         if (sql.includes('SELECT user_id FROM public.emrs_official_publishers WHERE user_id')) return { rows: appointmentExists ? [{ user_id: 77 }] : [], rowCount: appointmentExists ? 1 : 0 };
         if (sql.includes('SELECT p.user_id, p.appointment_status, p.created_by')) return { rows: [{ user_id: 77, appointment_status: appointmentStatus, created_by: appointmentCreatedBy }], rowCount: 1 };
-        if (sql.includes('UPDATE public.emrs_official_publishers SET appointment_status')) { appointmentStatus = params[0]; return { rows: [], rowCount: 1 }; }
+        if (sql.includes('UPDATE public.emrs_official_publishers') && sql.includes('appointment_status = $1')) { appointmentStatus = params[0]; return { rows: [], rowCount: 1 }; }
         return { rows: [], rowCount: 1 };
     },
     release() {}

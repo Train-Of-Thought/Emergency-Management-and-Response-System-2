@@ -50,7 +50,8 @@ router.patch('/assignments/:dispatchId/status', requireTrustedOrigin, requireCsr
         if (!result.success) {
             const messages = {
                 not_found: 'This assignment is no longer available to your response unit.',
-                invalid_transition: 'Acknowledge the assignment first, then update it to En Route and On Scene in order. SOS completion requires Guest/Resident confirmation.',
+                invalid_transition: 'Acknowledge the assignment first, then update it to En Route and On Scene in order.',
+                responder_completion_required: 'SOS field completion must be recorded by the designated lead Responder. Personnel cannot close the field operation.',
                 reason_required: 'Please provide a reason if your unit cannot respond.',
                 responder_arrival_pending: 'The lead Responder must be On Scene, and all other deployed Responders must have arrived or be marked Unable to Respond, before requesting completion.'
             };

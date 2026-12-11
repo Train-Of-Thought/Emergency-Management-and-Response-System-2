@@ -1,4 +1,3 @@
-
 /* ============================== RESPONDER WORKSPACE CONFIGURATION ============================== */
 
 const RESPONDER_API_BASE = window.EMRS_API_BASE_URL || 'http://127.0.0.1:3000';
@@ -167,17 +166,6 @@ function responderPopup(title, description) {
 /* ============================== API SECURITY ============================== */
 
 async function responderGetCsrf() {
-    /* ============================== REUSE EXISTING LOGIN TOKEN ============================== */
-
-    const storedToken = sessionStorage.getItem('emrs.csrfToken');
-
-    if (storedToken) {
-        responderCsrfToken = storedToken;
-        return responderCsrfToken;
-    }
-
-    /* ============================== REQUEST INITIAL TOKEN ============================== */
-
     const response = await fetch(
         `${RESPONDER_API_BASE}/api/csrf/token`,
         {
@@ -196,15 +184,8 @@ async function responderGetCsrf() {
 
     responderCsrfToken = data.csrfToken;
 
-    sessionStorage.setItem(
-        'emrs.csrfToken',
-        responderCsrfToken
-    );
-
     return responderCsrfToken;
 }
-
-/* ============================== API REQUEST ============================== */
 
 async function responderRequest(path, options = {}) {
     const method = (options.method || 'GET').toUpperCase();
@@ -221,7 +202,7 @@ async function responderRequest(path, options = {}) {
         headers['X-CSRF-Token'] = await responderGetCsrf();
     }
 
-    const response = await fetch(
+    let response = await fetch(
         `${RESPONDER_API_BASE}${path}`,
         {
             ...options,
@@ -232,7 +213,30 @@ async function responderRequest(path, options = {}) {
         }
     );
 
-    const data = await response.json().catch(() => ({}));
+    let data = await response.json().catch(() => ({}));
+
+    if (
+        response.status === 403 &&
+        method !== 'GET' &&
+        data.message === 'CSRF token validation failed.'
+    ) {
+        responderCsrfToken = '';
+
+        headers['X-CSRF-Token'] = await responderGetCsrf();
+
+        response = await fetch(
+            `${RESPONDER_API_BASE}${path}`,
+            {
+                ...options,
+                method,
+                headers,
+                credentials: 'include',
+                cache: 'no-store'
+            }
+        );
+
+        data = await response.json().catch(() => ({}));
+    }
 
     if (!response.ok) {
         const error = new Error(
@@ -246,66 +250,6 @@ async function responderRequest(path, options = {}) {
 
     return data;
 }
-
-
-/* ============================== RESPONDER LOGOUT ============================== */
-
-async function logoutResponder() {
-    const button = document.getElementById('responderLogoutButton');
-
-    if (!button) return;
-
-    button.disabled = true;
-
-    try {
-        await responderRequest('/api/session/logout', {
-            method: 'POST'
-        });
-
-        /* ============================== STOP GPS SHARING ============================== */
-
-        activeWatches.forEach((watchId, assignmentId) => {
-            stopResponderLocation(assignmentId);
-        });
-
-        sessionStorage.removeItem(RESPONDER_GPS_STORAGE_KEY);
-        sessionStorage.removeItem('emrs.csrfToken');
-
-        /* ============================== STOP ASSIGNMENT POLLING ============================== */
-
-        if (responderPollTimer) {
-            clearInterval(responderPollTimer);
-            responderPollTimer = null;
-        }
-
-        /* ============================== CLEAR MAPS ============================== */
-
-        clearResponderMaps();
-
-        /* ============================== REDIRECT ============================== */
-
-        window.location.href = '../Landing/index.html';
-
-    } catch (error) {
-        showResponderAlert(
-            error.message || 'Unable to log out. Please try again.'
-        );
-
-        button.disabled = false;
-        button.textContent = 'Log Out';
-    }
-}
-
-
-/* ============================== LOGOUT BUTTON INITIALIZATION ============================== */
-
-document.addEventListener('DOMContentLoaded', () => {
-    const logoutButton = document.getElementById('responderLogoutButton');
-
-    if (logoutButton) {
-        logoutButton.addEventListener('click', logoutResponder);
-    }
-});
 
 
 /* ============================== RESPONDER ALERTS ============================== */
@@ -833,6 +777,47 @@ async function updateResponderStatus(assignmentId, status) {
 
         await loadResponderAssignments();
 
+    } catch (error) {
+        showResponderAlert(error.message);
+    }
+}
+
+
+/* ============================== RESPONDER FIELD COMPLETION ============================== */
+
+async function completeResponderAssignment(assignment) {
+    const assignmentId = Number(assignment.dispatch_responder_id);
+    let outcome;
+    if (assignment.is_lead) {
+        const selected = window.prompt(
+            'Select the field outcome by entering its number:\n1 - Resolved\n2 - Stabilized and transferred\n3 - Further assistance required\n4 - Unable to resolve'
+        );
+        const outcomes = {
+            '1': 'Resolved',
+            '2': 'Stabilized and transferred',
+            '3': 'Further assistance required',
+            '4': 'Unable to resolve'
+        };
+        outcome = outcomes[String(selected || '').trim()];
+        if (!outcome) return;
+    } else {
+        const confirmed = window.confirm(
+            'Confirm that you have finished your field deployment? The lead Responder remains responsible for the overall field outcome.'
+        );
+        if (!confirmed) return;
+    }
+
+    const notes = window.prompt('Optional completion notes:') || '';
+    try {
+        const result = await responderRequest(
+            `/api/responder/assignments/${assignmentId}/complete`,
+            {
+                method: 'POST',
+                body: JSON.stringify({ outcome, notes })
+            }
+        );
+        showResponderAlert(result.message || 'Field completion recorded.');
+        await loadResponderAssignments();
     } catch (error) {
         showResponderAlert(error.message);
     }
@@ -1489,6 +1474,17 @@ function renderResponderAssignments() {
                 'Mark On Scene',
                 'On Scene'
             );
+        }
+
+        if (assignment.assignment_status === 'On Scene') {
+            const finishButton = document.createElement('button');
+            finishButton.type = 'button';
+            finishButton.textContent = assignment.is_lead
+                ? 'Complete Field Operation'
+                : 'Finish My Deployment';
+            finishButton.className = 'primary';
+            finishButton.addEventListener('click', () => completeResponderAssignment(assignment));
+            actions.appendChild(finishButton);
         }
 
         if (

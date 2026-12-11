@@ -114,7 +114,13 @@ async function residentRequest(path, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(data.message || 'Unable to complete your request.');
+    console.error('EMRS RESIDENT API ERROR:', {
+        endpoint: path,
+        status: response.status,
+        response: data
+    });
+
+    throw new Error(data.message || 'Unable to complete your request.');
     }
 
     return data;
@@ -964,6 +970,34 @@ document.getElementById('residentSOSCategory')?.addEventListener('change', () =>
     const selected = document.getElementById('residentSOSCategory').selectedOptions[0];
     document.getElementById('residentSOSCategoryDescription').hidden = selected?.textContent?.trim().toLowerCase() !== 'other';
 });
-loadResidentSOSCategories();
-loadResidentDashboard();
-loadCurrentSOSTracking();
+/* ============================== VERIFY RESIDENT ACCESS BEFORE INITIALIZATION ============================== */
+
+async function initializeResidentDashboard() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/session/current`, {
+            method: 'GET',
+            credentials: 'include',
+            cache: 'no-store'
+        });
+        const session = await response.json().catch(() => ({}));
+
+        if (
+            !response.ok ||
+            session.authenticated !== true ||
+            Number(session.roleId) !== 1
+        ) {
+            sessionStorage.removeItem('emrs.csrfToken');
+            window.location.replace('../Guest/guest-dashboard.html?access=pending');
+            return;
+        }
+
+        loadResidentSOSCategories();
+        loadResidentDashboard();
+        loadCurrentSOSTracking();
+    } catch (error) {
+        sessionStorage.removeItem('emrs.csrfToken');
+        window.location.replace('../Guest/guest-dashboard.html?access=pending');
+    }
+}
+
+initializeResidentDashboard();

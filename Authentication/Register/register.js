@@ -3,18 +3,67 @@
 const API_BASE_URL = window.EMRS_API_BASE_URL || 'http://127.0.0.1:3000';
 let registrationCsrfToken = null;
 
+/* ============================== CSRF TOKEN INITIALIZATION ============================== */
+
+async function refreshRegistrationCsrfToken() {
+    const response = await fetch(`${API_BASE_URL}/api/csrf/token`, {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store'
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || !data.csrfToken) {
+        throw new Error(data.message || 'Unable to initialize registration security. Please reload the page.');
+    }
+
+    registrationCsrfToken = data.csrfToken;
+    return registrationCsrfToken;
+}
+
 /* ============================== SHARED REQUEST HELPER ============================== */
 
 async function registrationRequest(path, options = {}) {
+    const method = String(options.method || 'GET').toUpperCase();
     const headers = { ...(options.headers || {}) };
-    if (options.method && options.method !== 'GET') headers['X-CSRF-Token'] = registrationCsrfToken;
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+
+    if (method !== 'GET' && method !== 'HEAD') {
+        if (!registrationCsrfToken) {
+            await refreshRegistrationCsrfToken();
+        }
+
+        headers['X-CSRF-Token'] = registrationCsrfToken;
+    }
+
+    const requestOptions = {
         ...options,
+        method,
         headers,
-        credentials: 'include'
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || 'The registration request could not be completed.');
+        credentials: 'include',
+        cache: options.cache || 'no-store'
+    };
+
+    let response = await fetch(`${API_BASE_URL}${path}`, requestOptions);
+    let data = await response.json().catch(() => ({}));
+
+    // Recover once from a stale anonymous/registration CSRF token. The backend
+    // still validates every write; this only obtains a fresh session-bound token.
+    if (
+        response.status === 403 &&
+        method !== 'GET' &&
+        data.message === 'CSRF token validation failed.'
+    ) {
+        await refreshRegistrationCsrfToken();
+        headers['X-CSRF-Token'] = registrationCsrfToken;
+        response = await fetch(`${API_BASE_URL}${path}`, requestOptions);
+        data = await response.json().catch(() => ({}));
+    }
+
+    if (!response.ok) {
+        throw new Error(data.message || 'The registration request could not be completed.');
+    }
+
     return data;
 }
 
@@ -29,10 +78,7 @@ if (registerForm) {
 
     async function initializeRegistration() {
         try {
-            const securityResponse = await fetch(`${API_BASE_URL}/api/csrf/token`, { credentials: 'include' });
-            const security = await securityResponse.json();
-            if (!securityResponse.ok) throw new Error(security.message || 'Unable to initialize registration security.');
-            registrationCsrfToken = security.csrfToken;
+            await refreshRegistrationCsrfToken();
 
             const barangayData = await registrationRequest('/api/registration/barangays');
             barangaySelect.innerHTML = '<option value="">Select your barangay</option>';
@@ -146,10 +192,7 @@ if (verificationForm) {
 
     async function initializeVerification() {
         try {
-            const securityResponse = await fetch(`${API_BASE_URL}/api/csrf/token`, { credentials: 'include' });
-            const security = await securityResponse.json();
-            if (!securityResponse.ok) throw new Error(security.message || 'Registration session expired.');
-            registrationCsrfToken = security.csrfToken;
+            await refreshRegistrationCsrfToken();
             const status = await registrationRequest('/api/registration/status');
             if (status.stage === 'identity_submission' && status.mobileVerified) {
                 mobileVerified = true;
@@ -253,14 +296,10 @@ if (verificationForm) {
         submitVerificationButton.disabled = true;
         submitVerificationButton.textContent = 'Submitting...';
         try {
-            const response = await fetch(`${API_BASE_URL}/api/registration/identity/submit`, {
+            await registrationRequest('/api/registration/identity/submit', {
                 method: 'POST',
-                credentials: 'include',
-                headers: { 'X-CSRF-Token': registrationCsrfToken },
                 body: formData
             });
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(result.message || 'Unable to complete registration.');
             window.location.href = '../Login/login.html?registered=1';
         } catch (error) {
             verificationMessage.textContent = error.message;

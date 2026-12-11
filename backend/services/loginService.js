@@ -23,6 +23,7 @@ const LOGIN_RESULTS = Object.freeze({
     INVALID: 'invalid_credentials',
     LOCKED: 'account_locked',
     INACTIVE: 'account_inactive',
+    IDENTITY_NOT_APPROVED: 'identity_verification_not_approved',
     AUTHENTICATED: 'authenticated',
     ALREADY_AUTHENTICATED: 'already_authenticated',
     REGISTRATION_IN_PROGRESS: 'registration_in_progress',
@@ -94,7 +95,12 @@ async function loginResident(req, mobileNumber, mpin) {
             mobile_number,
             mpin_hash,
             mobile_verified,
-            account_status
+            account_status,
+            (SELECT iv.verification_status
+             FROM public.identity_verifications iv
+             WHERE iv.user_id = users.user_id
+             ORDER BY iv.submitted_at DESC, iv.verification_id DESC
+             LIMIT 1) AS identity_status
          FROM public.users
          WHERE mobile_number = $1
            AND role_id = 1`,
@@ -163,6 +169,16 @@ async function loginResident(req, mobileNumber, mpin) {
         return {
             success: false,
             reason: LOGIN_RESULTS.INVALID
+        };
+    }
+
+    /* ============================== REQUIRE ADMINISTRATOR IDENTITY APPROVAL ============================== */
+
+    if (account.identity_status !== 'Approved') {
+        return {
+            success: false,
+            reason: LOGIN_RESULTS.IDENTITY_NOT_APPROVED,
+            identityStatus: account.identity_status || 'NotSubmitted'
         };
     }
 

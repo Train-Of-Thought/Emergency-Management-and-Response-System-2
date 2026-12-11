@@ -378,3 +378,7 @@
     border-top: 1px solid #385570;
     color: #d1dce6;
 }
+
+
+/* ============================== SESSION-AWARE LANDING CONTROLS ============================== */
+[hidden] { display: none !important; }
