@@ -1,3 +1,4 @@
+
 /* ============================== IMPORT DEPENDENCIES ============================== */
 
 const pool = require('../config/db');
@@ -22,6 +23,7 @@ const STAFF_SESSION_POLICY = Object.freeze({
     absoluteTimeoutMs: 12 * 60 * 60 * 1000,
     warningMs: 2 * 60 * 1000
 });
+
 /* ============================== REGISTRATION SESSION POLICY ============================== */
 
 // Temporary registration policy: 20-minute idle timeout, 30-minute absolute timeout.
@@ -207,7 +209,7 @@ async function createRegistrationSession(
 
     /* ============================== PRESERVE CSRF TOKEN HASH ============================== */
 
-const csrfTokenHash = req.session.csrfTokenHash;
+    const csrfTokenHash = req.session.csrfTokenHash;
 
     /* ============================== REGENERATE SESSION ID ============================== */
 
@@ -383,23 +385,38 @@ async function destroyRegistrationSession(req) {
     };
 }
 
-
-
-
 /* ============================== CREATE PENDING MFA SESSION ============================== */
 
 async function createPendingMFASession(req, userId, roleId) {
-    if (!req.session || !Number.isInteger(Number(userId)) || Number(userId) <= 0 || ![2, 3, 4, 5, 6].includes(Number(roleId))) {
+    if (
+        !req.session ||
+        !Number.isInteger(Number(userId)) ||
+        Number(userId) <= 0 ||
+        ![2, 3, 4, 5, 6].includes(Number(roleId))
+    ) {
         throw new Error('Valid staff account information is required for MFA.');
     }
-    if (req.session.isAuthenticated === true || req.session.userId !== undefined || req.session.roleId !== undefined || Object.prototype.hasOwnProperty.call(req.session, 'registration') || Object.prototype.hasOwnProperty.call(req.session, 'pendingMfa')) {
+
+    if (
+        req.session.isAuthenticated === true ||
+        req.session.userId !== undefined ||
+        req.session.roleId !== undefined ||
+        Object.prototype.hasOwnProperty.call(req.session, 'registration') ||
+        Object.prototype.hasOwnProperty.call(req.session, 'pendingMfa')
+    ) {
         throw new Error('This session cannot be converted into a pending MFA session.');
     }
 
-    await new Promise((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
+    await new Promise((resolve, reject) => {
+        req.session.regenerate(error => error ? reject(error) : resolve());
+    });
+
     const csrfToken = csrfService.generateCsrfToken();
     const currentTime = Date.now();
-    req.session.csrfTokenHash = csrfService.hashCsrfToken(csrfToken);
+
+    req.session.csrfTokenHash =
+        csrfService.hashCsrfToken(csrfToken);
+
     req.session.pendingMfa = {
         userId: Number(userId),
         roleId: Number(roleId),
@@ -407,10 +424,18 @@ async function createPendingMFASession(req, userId, roleId) {
         expiresAt: currentTime + (5 * 60 * 1000),
         attempts: 0
     };
+
     req.session.cookie.maxAge = 5 * 60 * 1000;
+
     await saveSession(req);
-    return { success: true, csrfToken };
+
+    return {
+        success: true,
+        csrfToken
+    };
 }
+
+/* ============================== CREATE AUTHENTICATED SESSION ============================== */
 
 async function createAuthenticatedSession(req, user, policy) {
     validatePolicy(policy);
@@ -469,12 +494,7 @@ async function createAuthenticatedSession(req, user, policy) {
             `SELECT
                 user_id,
                 role_id,
-                account_status,
-                (SELECT iv.verification_status
-                 FROM public.identity_verifications iv
-                 WHERE iv.user_id = users.user_id
-                 ORDER BY iv.submitted_at DESC, iv.verification_id DESC
-                 LIMIT 1) AS identity_status
+                account_status
              FROM public.users
              WHERE user_id = $1
              FOR UPDATE`,
@@ -494,13 +514,6 @@ async function createAuthenticatedSession(req, user, policy) {
             throw new Error('Account is not authorized to log in.');
         }
 
-        if (
-            Number(account.role_id) === 1 &&
-            account.identity_status !== 'Approved'
-        ) {
-            throw new Error('Resident identity verification is not approved.');
-        }
-
         /* ============================== REGENERATE SESSION ID ============================== */
 
         await new Promise((resolve, reject) => {
@@ -518,6 +531,7 @@ async function createAuthenticatedSession(req, user, policy) {
         /* ============================== ROTATE AUTHENTICATED CSRF TOKEN ============================== */
 
         const csrfToken = csrfService.generateCsrfToken();
+
         req.session.csrfTokenHash =
             csrfService.hashCsrfToken(csrfToken);
 
@@ -591,7 +605,6 @@ async function createAuthenticatedSession(req, user, policy) {
         client.release();
     }
 }
-
 
 /* ============================== SESSION STATUS ============================== */
 

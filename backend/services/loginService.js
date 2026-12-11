@@ -23,7 +23,6 @@ const LOGIN_RESULTS = Object.freeze({
     INVALID: 'invalid_credentials',
     LOCKED: 'account_locked',
     INACTIVE: 'account_inactive',
-    IDENTITY_NOT_APPROVED: 'identity_verification_not_approved',
     AUTHENTICATED: 'authenticated',
     ALREADY_AUTHENTICATED: 'already_authenticated',
     REGISTRATION_IN_PROGRESS: 'registration_in_progress',
@@ -54,7 +53,10 @@ async function loginResident(req, mobileNumber, mpin) {
     /* ============================== PROTECT REGISTRATION SESSION ============================== */
 
     if (req.session && req.session.pendingMfa) {
-        return { success: false, reason: LOGIN_RESULTS.MFA_IN_PROGRESS };
+        return {
+            success: false,
+            reason: LOGIN_RESULTS.MFA_IN_PROGRESS
+        };
     }
 
     if (
@@ -95,12 +97,7 @@ async function loginResident(req, mobileNumber, mpin) {
             mobile_number,
             mpin_hash,
             mobile_verified,
-            account_status,
-            (SELECT iv.verification_status
-             FROM public.identity_verifications iv
-             WHERE iv.user_id = users.user_id
-             ORDER BY iv.submitted_at DESC, iv.verification_id DESC
-             LIMIT 1) AS identity_status
+            account_status
          FROM public.users
          WHERE mobile_number = $1
            AND role_id = 1`,
@@ -172,16 +169,6 @@ async function loginResident(req, mobileNumber, mpin) {
         };
     }
 
-    /* ============================== REQUIRE ADMINISTRATOR IDENTITY APPROVAL ============================== */
-
-    if (account.identity_status !== 'Approved') {
-        return {
-            success: false,
-            reason: LOGIN_RESULTS.IDENTITY_NOT_APPROVED,
-            identityStatus: account.identity_status || 'NotSubmitted'
-        };
-    }
-
     /* ============================== CREATE AUTHENTICATED SESSION ============================== */
 
     const sessionResult =
@@ -215,9 +202,15 @@ async function loginResident(req, mobileNumber, mpin) {
 /* ============================== STAFF LOGIN ============================== */
 
 async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
-    if (expectedRoleId !== null && ![2, 3, 4, 5, 6].includes(Number(expectedRoleId))) {
+
+    if (
+        expectedRoleId !== null &&
+        ![2, 3, 4, 5, 6].includes(Number(expectedRoleId))
+    ) {
         throw new Error('A valid staff role is required.');
     }
+
+    /* ============================== PREVENT SESSION REPLACEMENT ============================== */
 
     if (
         req.session &&
@@ -233,13 +226,23 @@ async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
         };
     }
 
+    /* ============================== PROTECT PENDING MFA SESSION ============================== */
+
     if (req.session && req.session.pendingMfa) {
-        return { success: false, reason: LOGIN_RESULTS.MFA_IN_PROGRESS };
+        return {
+            success: false,
+            reason: LOGIN_RESULTS.MFA_IN_PROGRESS
+        };
     }
+
+    /* ============================== PROTECT REGISTRATION SESSION ============================== */
 
     if (
         req.session &&
-        Object.prototype.hasOwnProperty.call(req.session, 'registration')
+        Object.prototype.hasOwnProperty.call(
+            req.session,
+            'registration'
+        )
     ) {
         return {
             success: false,
@@ -247,7 +250,10 @@ async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
         };
     }
 
-    const normalizedMobileNumber = normalizeMobileNumber(mobileNumber);
+    /* ============================== VALIDATE INPUT ============================== */
+
+    const normalizedMobileNumber =
+        normalizeMobileNumber(mobileNumber);
 
     if (
         !normalizedMobileNumber ||
@@ -260,6 +266,8 @@ async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
             reason: LOGIN_RESULTS.INVALID
         };
     }
+
+    /* ============================== FIND STAFF ACCOUNT ============================== */
 
     const accountResult = await pool.query(
         `SELECT
@@ -286,6 +294,8 @@ async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
 
     const account = accountResult.rows[0];
 
+    /* ============================== CHECK ACCOUNT STATUS ============================== */
+
     if (
         account.account_status !== 'Active' ||
         account.mobile_verified !== true ||
@@ -297,9 +307,12 @@ async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
         };
     }
 
-    const lockResult = await loginSecurityService.checkAccountLock(
-        account.user_id
-    );
+    /* ============================== CHECK ACCOUNT LOCK ============================== */
+
+    const lockResult =
+        await loginSecurityService.checkAccountLock(
+            account.user_id
+        );
 
     if (lockResult.isLocked) {
         return {
@@ -309,15 +322,19 @@ async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
         };
     }
 
+    /* ============================== VERIFY PASSWORD ============================== */
+
     const isValidPassword = await verifyCredential(
         account.password_hash,
         password
     );
 
     if (!isValidPassword) {
-        const failedLogin = await loginSecurityService.recordFailedLogin(
-            account.user_id
-        );
+
+        const failedLogin =
+            await loginSecurityService.recordFailedLogin(
+                account.user_id
+            );
 
         if (failedLogin.isLocked) {
             return {
@@ -333,15 +350,38 @@ async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
         };
     }
 
-    await loginSecurityService.resetFailedLoginAttempts(account.user_id);
+    /* ============================== RESET FAILED ATTEMPTS ============================== */
+
+    await loginSecurityService.resetFailedLoginAttempts(
+        account.user_id
+    );
+
+    /* ============================== REQUIRE STAFF MFA ============================== */
 
     // All staff and official-publisher accounts must complete authenticator MFA.
     if ([2, 3, 4, 5, 6].includes(Number(account.role_id))) {
-        const mfaStatus = await mfaService.getMFAStatus(account.user_id);
-        if (!mfaStatus.success || !mfaStatus.enabled || !mfaStatus.configured) {
-            return { success: false, reason: LOGIN_RESULTS.MFA_SETUP_REQUIRED };
+
+        const mfaStatus =
+            await mfaService.getMFAStatus(account.user_id);
+
+        if (
+            !mfaStatus.success ||
+            !mfaStatus.enabled ||
+            !mfaStatus.configured
+        ) {
+            return {
+                success: false,
+                reason: LOGIN_RESULTS.MFA_SETUP_REQUIRED
+            };
         }
-        const pendingSession = await sessionService.createPendingMFASession(req, account.user_id, Number(account.role_id));
+
+        const pendingSession =
+            await sessionService.createPendingMFASession(
+                req,
+                account.user_id,
+                Number(account.role_id)
+            );
+
         return {
             success: true,
             reason: 'mfa_required',
@@ -351,12 +391,20 @@ async function loginStaff(req, mobileNumber, password, expectedRoleId = null) {
         };
     }
 
-    const sessionResult = await sessionService.createAuthenticatedSession(
-        req,
-        account,
-        sessionService.RESIDENT_SESSION_POLICY
-    );
-    if (!sessionResult.success) throw new Error('Unable to create authenticated session.');
+    /* ============================== CREATE AUTHENTICATED SESSION ============================== */
+
+    const sessionResult =
+        await sessionService.createAuthenticatedSession(
+            req,
+            account,
+            sessionService.RESIDENT_SESSION_POLICY
+        );
+
+    if (!sessionResult.success) {
+        throw new Error('Unable to create authenticated session.');
+    }
+
+    /* ============================== RETURN LOGIN RESULT ============================== */
 
     return {
         success: true,

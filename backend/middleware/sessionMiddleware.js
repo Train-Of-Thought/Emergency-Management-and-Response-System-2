@@ -1,3 +1,4 @@
+
 /* ============================== SESSION MIDDLEWARE ============================== */
 
 /* ============================== IMPORT DEPENDENCIES ============================== */
@@ -172,12 +173,7 @@ function requireAuthentication(policy = RESIDENT_SESSION_POLICY) {
                 account &&
                 Number(account.role_id) === Number(req.session.roleId);
 
-            const authenticatedRoleId = Number(req.session.roleId);
-            const residentIdentityApproved =
-                authenticatedRoleId !== ROLE_IDS.RESIDENT ||
-                (account && account.identity_status === 'Approved');
-
-            if (!accountIsActive || !roleIsValid || !residentIdentityApproved) {
+            if (!accountIsActive || !roleIsValid) {
                 await sessionService.destroySession(req);
 
                 clearSessionCookie(res);
@@ -185,10 +181,7 @@ function requireAuthentication(policy = RESIDENT_SESSION_POLICY) {
                 return res.status(401).json({
                     success: false,
                     message: 'Your account is not currently authorized to access EMRS.',
-                    reason: authenticatedRoleId === ROLE_IDS.RESIDENT && !residentIdentityApproved
-                        ? 'identity_verification_not_approved'
-                        : 'account_not_authorized',
-                    guestAccessAvailable: true
+                    reason: 'account_not_authorized'
                 });
             }
 

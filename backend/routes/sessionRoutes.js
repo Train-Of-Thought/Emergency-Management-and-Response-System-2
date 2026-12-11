@@ -31,50 +31,75 @@ const router = express.Router();
 router.get('/current', requireTrustedOrigin, async (req, res) => {
     try {
         if (!req.session || req.session.isAuthenticated !== true) {
-            return res.status(200).json({ success: true, authenticated: false });
+            return res.status(200).json({
+                success: true,
+                authenticated: false
+            });
         }
 
         const roleId = Number(req.session.roleId);
+
         const policy = roleId === ROLE_IDS.RESIDENT
             ? sessionService.RESIDENT_SESSION_POLICY
             : sessionService.STAFF_SESSION_POLICY;
 
-        const sessionStatus = sessionService.recordMeaningfulActivity(req, policy);
+        const sessionStatus = sessionService.recordMeaningfulActivity(
+            req,
+            policy
+        );
 
-        if (sessionStatus.status === 'unauthenticated' || sessionStatus.status === 'expired') {
+        if (
+            sessionStatus.status === 'unauthenticated' ||
+            sessionStatus.status === 'expired'
+        ) {
             await sessionService.destroySession(req);
+
             res.clearCookie('emrs.sid', {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === 'production',
                 sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
                 path: '/'
             });
+
             clearCsrfCookie(res);
-            return res.status(200).json({ success: true, authenticated: false });
+
+            return res.status(200).json({
+                success: true,
+                authenticated: false
+            });
         }
 
-        const account = await accountSecurityService.getAccountStatus(req.session.userId);
-        const residentIdentityApproved =
-            roleId !== ROLE_IDS.RESIDENT || account?.identity_status === 'Approved';
+        /* ============================== VERIFY ACCOUNT STATUS ============================== */
 
-        if (!account || account.account_status !== 'Active' || Number(account.role_id) !== roleId || !residentIdentityApproved) {
+        const account = await accountSecurityService.getAccountStatus(
+            req.session.userId
+        );
+
+        if (
+            !account ||
+            account.account_status !== 'Active' ||
+            Number(account.role_id) !== roleId
+        ) {
             await sessionService.destroySession(req);
+
             res.clearCookie('emrs.sid', {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === 'production',
                 sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
                 path: '/'
             });
+
             clearCsrfCookie(res);
+
             return res.status(200).json({
                 success: true,
                 authenticated: false,
                 guestAccessAvailable: true,
-                reason: roleId === ROLE_IDS.RESIDENT && !residentIdentityApproved
-                    ? 'identity_verification_not_approved'
-                    : 'account_not_authorized'
+                reason: 'account_not_authorized'
             });
         }
+
+        /* ============================== ROLE DASHBOARD ROUTING ============================== */
 
         const dashboardByRole = {
             [ROLE_IDS.RESIDENT]: '../Resident/resident-dashboard.html',
@@ -86,16 +111,23 @@ router.get('/current', requireTrustedOrigin, async (req, res) => {
         };
 
         const dashboardUrl = dashboardByRole[roleId];
+
         if (!dashboardUrl) {
             await sessionService.destroySession(req);
+
             res.clearCookie('emrs.sid', {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === 'production',
                 sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
                 path: '/'
             });
+
             clearCsrfCookie(res);
-            return res.status(200).json({ success: true, authenticated: false });
+
+            return res.status(200).json({
+                success: true,
+                authenticated: false
+            });
         }
 
         return res.status(200).json({
@@ -104,8 +136,13 @@ router.get('/current', requireTrustedOrigin, async (req, res) => {
             roleId,
             dashboardUrl
         });
+
     } catch (error) {
-        console.error('Current session lookup failed:', error.message);
+        console.error(
+            'Current session lookup failed:',
+            error.message
+        );
+
         return res.status(500).json({
             success: false,
             message: 'Unable to check the current session.'
