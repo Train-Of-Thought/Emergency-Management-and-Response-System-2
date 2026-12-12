@@ -1,3 +1,4 @@
+
 /* ============================== IMPORT DEPENDENCIES ============================== */
 
 const crypto = require('crypto');
@@ -89,7 +90,6 @@ async function createSOSAlert(residentId, input = {}) {
     if (!existing.rowCount) return { success: false, reason: 'request_conflict' };
     return { success: true, alert: existing.rows[0], duplicate: true };
 }
-
 
 /* ============================== CREATE GUEST SOS ALERT ============================== */
 
@@ -634,7 +634,6 @@ async function closeSOSAlert(alertId, dispatcherId) {
         : { success: false, reason: 'not_found' };
 }
 
-
 /* ============================== DISPATCHER SOS CATEGORY RECLASSIFICATION ============================== */
 
 async function updateSOSCategory(alertId, dispatcherId, categoryId, description, reason) {
@@ -777,72 +776,204 @@ async function confirmSOSAssistance({ alertId, residentId = null, referenceNumbe
     } finally { client.release(); }
 }
 
+/* ============================== DISPATCHER-AUTHORIZED EXCEPTIONAL CLOSURE ============================== */
+
 async function closeSOSAlertException(alertId, dispatcherId, reason) {
     const note = typeof reason === 'string' ? reason.trim().slice(0, 1000) : '';
     if (note.length < 10) return { success: false, reason: 'reason_required' };
+
     const client = await pool.connect();
+
     try {
         await client.query('BEGIN');
+
         const alert = await client.query(
-            `SELECT alert_id, alert_status FROM public.sos_alerts WHERE alert_id = $1 FOR UPDATE`, [alertId]
+            `SELECT alert_id, alert_status
+             FROM public.sos_alerts
+             WHERE alert_id = $1
+             FOR UPDATE`,
+            [alertId]
         );
-        if (!alert.rowCount) { await client.query('ROLLBACK'); return { success: false, reason: 'not_found' }; }
-        if (!['Awaiting Confirmation', 'On Scene'].includes(alert.rows[0].alert_status)) {
-            await client.query('ROLLBACK'); return { success: false, reason: 'not_ready' };
+
+        if (!alert.rowCount) {
+            await client.query('ROLLBACK');
+            return { success: false, reason: 'not_found' };
         }
+
+        if (!['Awaiting Confirmation', 'On Scene'].includes(alert.rows[0].alert_status)) {
+            await client.query('ROLLBACK');
+            return { success: false, reason: 'not_ready' };
+        }
+
+        // Record dispatcher-authorized exceptional closure.
+        // This is NOT a Guest or Resident confirmation.
         await client.query(
-            `INSERT INTO public.sos_resident_confirmations(alert_id, confirmed_by, confirmation_type, assistance_received, reason)
-             VALUES ($1, $2, 'Authorized Exception', FALSE, $3)`, [alertId, dispatcherId, `Authorized exceptional closure; not a Guest/Resident confirmation. ${note}`]
+            `INSERT INTO public.sos_resident_confirmations
+                (alert_id, confirmed_by, confirmation_type, assistance_received, reason)
+             VALUES ($1, $2, 'Authorized Exception', FALSE, $3)`,
+            [
+                alertId,
+                dispatcherId,
+                `Authorized exceptional closure; not a Guest/Resident confirmation. ${note}`
+            ]
         );
+
+        // Record dispatch completion history.
         await client.query(
-            `INSERT INTO public.dispatch_status_history(dispatch_id, changed_by, previous_status, new_status, notes)
-             SELECT dispatch_id, $2, dispatch_status, 'Completed', 'Authorized exceptional closure; not a Guest/Resident confirmation.'
-             FROM public.dispatches WHERE sos_alert_id = $1 AND dispatch_status NOT IN ('Completed','Cancelled','Unable to Respond')`, [alertId, dispatcherId]
+            `INSERT INTO public.dispatch_status_history
+                (dispatch_id, changed_by, previous_status, new_status, notes)
+             SELECT
+                dispatch_id,
+                $2,
+                dispatch_status,
+                'Completed',
+                'Authorized exceptional closure; not a Guest/Resident confirmation.'
+             FROM public.dispatches
+             WHERE sos_alert_id = $1
+               AND dispatch_status NOT IN ('Completed', 'Cancelled', 'Unable to Respond')`,
+            [alertId, dispatcherId]
         );
+
+        // Complete active dispatches.
         await client.query(
-            `UPDATE public.dispatches SET dispatch_status = 'Completed', completed_at = COALESCE(completed_at, NOW())
-             WHERE sos_alert_id = $1 AND dispatch_status NOT IN ('Completed','Cancelled','Unable to Respond')`, [alertId]
+            `UPDATE public.dispatches
+             SET dispatch_status = 'Completed',
+                 completed_at = COALESCE(completed_at, NOW())
+             WHERE sos_alert_id = $1
+               AND dispatch_status NOT IN ('Completed', 'Cancelled', 'Unable to Respond')`,
+            [alertId]
         );
+
+        // Complete responder assignments.
         await client.query(
-            `UPDATE public.dispatch_responders SET assignment_status = 'Completed', completed_at = COALESCE(completed_at, NOW())
-             WHERE sos_alert_id = $1 AND assignment_status NOT IN ('Completed','Unable to Respond')`, [alertId]
+            `UPDATE public.dispatch_responders
+             SET assignment_status = 'Completed',
+                 completed_at = COALESCE(completed_at, NOW())
+             WHERE sos_alert_id = $1
+               AND assignment_status NOT IN ('Completed', 'Unable to Respond')`,
+            [alertId]
         );
+
+        // Release responders who have no other active assignments.
         await client.query(
-            `UPDATE public.responder_profiles rp SET availability_status = 'Available', updated_at = NOW()
-             WHERE EXISTS (SELECT 1 FROM public.dispatch_responders dr WHERE dr.sos_alert_id = $1 AND dr.responder_user_id = rp.user_id)
-               AND NOT EXISTS (SELECT 1 FROM public.dispatch_responders dr JOIN public.dispatches d ON d.dispatch_id = dr.dispatch_id
-                 WHERE dr.responder_user_id = rp.user_id AND dr.assignment_status NOT IN ('Completed', 'Unable to Respond')
-                   AND d.dispatch_status NOT IN ('Completed', 'Cancelled', 'Unable to Respond'))`, [alertId]
+            `UPDATE public.responder_profiles rp
+             SET availability_status = 'Available',
+                 updated_at = NOW()
+             WHERE EXISTS (
+                 SELECT 1
+                 FROM public.dispatch_responders dr
+                 WHERE dr.sos_alert_id = $1
+                   AND dr.responder_user_id = rp.user_id
+             )
+             AND NOT EXISTS (
+                 SELECT 1
+                 FROM public.dispatch_responders dr
+                 JOIN public.dispatches d
+                   ON d.dispatch_id = dr.dispatch_id
+                 WHERE dr.responder_user_id = rp.user_id
+                   AND dr.assignment_status NOT IN ('Completed', 'Unable to Respond')
+                   AND d.dispatch_status NOT IN ('Completed', 'Cancelled', 'Unable to Respond')
+             )`,
+            [alertId]
         );
+
+        // Release response units only when no other active dispatch remains.
         await client.query(
-            `UPDATE public.response_units ru SET availability_status = CASE
-                 WHEN EXISTS (SELECT 1 FROM public.dispatches d WHERE d.unit_id = ru.unit_id AND d.dispatch_status NOT IN ('Completed','Cancelled','Unable to Respond')) THEN 'Deployed'
-                 WHEN ru.availability_status = 'Deployed' THEN 'Available' ELSE ru.availability_status END
-             WHERE ru.unit_id IN (SELECT unit_id FROM public.dispatches WHERE sos_alert_id = $1)`, [alertId]
+            `UPDATE public.response_units ru
+             SET availability_status = CASE
+                 WHEN EXISTS (
+                     SELECT 1
+                     FROM public.dispatches d
+                     WHERE d.unit_id = ru.unit_id
+                       AND d.dispatch_status NOT IN ('Completed', 'Cancelled', 'Unable to Respond')
+                 ) THEN 'Deployed'
+                 WHEN ru.availability_status = 'Deployed' THEN 'Available'
+                 ELSE ru.availability_status
+             END
+             WHERE ru.unit_id IN (
+                 SELECT unit_id
+                 FROM public.dispatches
+                 WHERE sos_alert_id = $1
+             )`,
+            [alertId]
         );
-        await client.query(`UPDATE public.sos_alerts SET alert_status = 'Completed' WHERE alert_id = $1`, [alertId]);
+
+        // Complete the SOS alert.
         await client.query(
-            `INSERT INTO public.sos_status_history(alert_id, changed_by, previous_status, new_status, notes)
-             VALUES ($1, $2, $3, 'Completed', $4)`, [alertId, dispatcherId, alert.rows[0].alert_status, `Authorized exceptional closure; not a Guest/Resident confirmation. ${note}`]
+            `UPDATE public.sos_alerts
+             SET alert_status = 'Completed'
+             WHERE alert_id = $1`,
+            [alertId]
         );
+
+        // Record SOS status history.
         await client.query(
-            `INSERT INTO public.notifications(user_id, report_id, message, channel)
-             SELECT DISTINCT sp.user_id, NULL, $2, 'In-App' FROM public.dispatches d
-             JOIN public.staff_profiles sp ON sp.unit_id = d.unit_id WHERE d.sos_alert_id = $1`,
-            [alertId, `SOS ${alertId}: Dispatcher recorded an authorized exceptional closure. This was not caller confirmation. Reason: ${note}`]
+            `INSERT INTO public.sos_status_history
+                (alert_id, changed_by, previous_status, new_status, notes)
+             VALUES ($1, $2, $3, 'Completed', $4)`,
+            [
+                alertId,
+                dispatcherId,
+                alert.rows[0].alert_status,
+                `Authorized exceptional closure; not a Guest/Resident confirmation. ${note}`
+            ]
         );
+
+        // Notify assigned unit personnel.
+        // Explicit INTEGER cast fixes the PostgreSQL report_id type error.
         await client.query(
-            `INSERT INTO public.notifications(user_id, report_id, message, channel)
-             SELECT DISTINCT dr.responder_user_id, NULL, $2, 'In-App' FROM public.dispatch_responders dr
+            `INSERT INTO public.notifications
+                (user_id, report_id, message, channel)
+             SELECT DISTINCT
+                sp.user_id,
+                NULL::INTEGER,
+                $2,
+                'In-App'
+             FROM public.dispatches d
+             JOIN public.staff_profiles sp
+               ON sp.unit_id = d.unit_id
+             WHERE d.sos_alert_id = $1`,
+            [
+                alertId,
+                `SOS ${alertId}: Dispatcher recorded an authorized exceptional closure. This was not caller confirmation. Reason: ${note}`
+            ]
+        );
+
+        // Notify assigned responders.
+        // Explicit INTEGER cast fixes the same PostgreSQL report_id type error.
+        await client.query(
+            `INSERT INTO public.notifications
+                (user_id, report_id, message, channel)
+             SELECT DISTINCT
+                dr.responder_user_id,
+                NULL::INTEGER,
+                $2,
+                'In-App'
+             FROM public.dispatch_responders dr
              WHERE dr.sos_alert_id = $1`,
-            [alertId, `SOS ${alertId}: Dispatcher recorded an authorized exceptional closure. Stop deployment and GPS sharing.`]
+            [
+                alertId,
+                `SOS ${alertId}: Dispatcher recorded an authorized exceptional closure. Stop deployment and GPS sharing.`
+            ]
         );
+
         await client.query('COMMIT');
-        return { success: true, confirmationType: 'Authorized Exception' };
+
+        return {
+            success: true,
+            confirmationType: 'Authorized Exception'
+        };
+
     } catch (error) {
-        await client.query('ROLLBACK'); throw error;
-    } finally { client.release(); }
+        await client.query('ROLLBACK');
+        throw error;
+
+    } finally {
+        client.release();
+    }
 }
+
+/* ============================== EXPORT SERVICE FUNCTIONS ============================== */
 
 module.exports = {
     createSOSAlert,
