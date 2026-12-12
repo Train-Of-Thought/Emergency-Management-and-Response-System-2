@@ -571,14 +571,18 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
         'Further assistance required',
         'Unable to resolve'
     ];
+
     const note = typeof notes === 'string' ? notes.trim().slice(0, 1000) : '';
+
     if (outcome !== undefined && outcome !== null && !allowedOutcomes.includes(outcome)) {
         return { success: false, reason: 'invalid_outcome' };
     }
 
     const client = await pool.connect();
+
     try {
         await client.query('BEGIN');
+
         const selected = await client.query(
             `SELECT dr.dispatch_responder_id, dr.dispatch_id, dr.assignment_status,
                     dr.is_lead, dr.sos_alert_id, d.unit_id, d.report_id,
@@ -590,24 +594,30 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
              FOR UPDATE OF dr, d`,
             [assignmentId, userId]
         );
+
         if (!selected.rowCount) {
             await client.query('ROLLBACK');
             return { success: false, reason: 'not_found' };
         }
+
         const item = selected.rows[0];
+
         if (!['On Scene', 'Completed'].includes(item.assignment_status) ||
             !['On Scene', 'Awaiting Confirmation', 'Completed'].includes(item.dispatch_status)) {
             await client.query('ROLLBACK');
             return { success: false, reason: 'not_ready' };
         }
+
         if (item.is_lead && !outcome && !item.completion_outcome) {
             await client.query('ROLLBACK');
             return { success: false, reason: 'outcome_required' };
         }
+
         if (!item.is_lead && outcome) {
             await client.query('ROLLBACK');
             return { success: false, reason: 'lead_only' };
         }
+
         if (item.is_lead && item.completion_outcome && outcome && item.completion_outcome !== outcome) {
             await client.query('ROLLBACK');
             return { success: false, reason: 'decision_already_recorded' };
@@ -637,6 +647,7 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
                  WHERE dispatch_responder_id = $2`,
                 [note, assignmentId]
             );
+
             await client.query(
                 `INSERT INTO public.dispatch_status_history
                     (dispatch_id, changed_by, previous_status, new_status, notes)
@@ -652,10 +663,12 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
                AND assignment_status NOT IN ('Completed', 'Unable to Respond')`,
             [item.dispatch_id]
         );
+
         const leadDecision = await client.query(
             `SELECT completion_outcome FROM public.dispatches WHERE dispatch_id = $1 FOR UPDATE`,
             [item.dispatch_id]
         );
+
         const canCloseDispatch = Number(remainingResponders.rows[0].total) === 0 &&
             Boolean(leadDecision.rows[0]?.completion_outcome);
 
@@ -666,6 +679,7 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
                  WHERE dispatch_id = $1`,
                 [item.dispatch_id]
             );
+
             await client.query(
                 `INSERT INTO public.dispatch_status_history
                     (dispatch_id, changed_by, previous_status, new_status, notes)
@@ -688,6 +702,7 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
                                WHERE team.dispatch_id = $1 AND team.responder_user_id = rp.user_id)`,
                 [item.dispatch_id]
             );
+
             await client.query(
                 `UPDATE public.response_units ru
                  SET availability_status = CASE
@@ -704,6 +719,7 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
 
         let alertCompleted = false;
         const alertId = item.dispatch_sos_alert_id || item.sos_alert_id;
+
         if (alertId && canCloseDispatch) {
             const activeDispatches = await client.query(
                 `SELECT COUNT(*) FILTER (WHERE dispatch_status NOT IN ('Completed', 'Cancelled', 'Unable to Respond'))::integer AS active_total,
@@ -715,19 +731,23 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
                  WHERE sos_alert_id = $1`,
                 [alertId]
             );
+
             if (Number(activeDispatches.rows[0].active_total) === 0) {
                 // Field resources can be released even when the underlying emergency still needs Dispatcher action.
                 const hasUnresolvedOutcome = ['Further assistance required', 'Unable to resolve'].includes(activeDispatches.rows[0].latest_outcome);
                 const nextAlertStatus = hasUnresolvedOutcome ? 'On Scene' : 'Completed';
+
                 const alert = await client.query(
                     `SELECT alert_status FROM public.sos_alerts WHERE alert_id = $1 FOR UPDATE`,
                     [alertId]
                 );
+
                 if (alert.rowCount && alert.rows[0].alert_status !== nextAlertStatus) {
                     await client.query(
                         `UPDATE public.sos_alerts SET alert_status = $1 WHERE alert_id = $2`,
                         [nextAlertStatus, alertId]
                     );
+
                     await client.query(
                         `INSERT INTO public.sos_status_history
                             (alert_id, changed_by, previous_status, new_status, notes)
@@ -737,27 +757,33 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
                             ? 'Field deployments have ended, but the lead Responder recorded that further assistance is required. The SOS remains open for Dispatcher follow-up.'
                             : 'Lead Responders recorded resolved or stabilized-and-transferred outcomes. All field deployments have ended.']
                     );
+
                     alertCompleted = nextAlertStatus === 'Completed';
                 }
             }
         }
 
         const message = `Responder field completion update for dispatch ${item.dispatch_id}.`;
+
+        // FIX: Explicitly cast NULL to INTEGER for notifications.report_id.
         await client.query(
             `INSERT INTO public.notifications(user_id, report_id, message, channel)
-             SELECT DISTINCT sp.user_id, NULL, $2, 'In-App'
+             SELECT DISTINCT sp.user_id, NULL::INTEGER, $2, 'In-App'
              FROM public.staff_profiles sp WHERE sp.unit_id = $1`,
             [item.unit_id, `${message} ${canCloseDispatch ? 'The response unit is now released if no other deployment remains.' : 'Other responders or the lead decision are still pending.'}`]
         );
+
         if (item.dispatcher_id) {
+            // FIX: Explicitly cast NULL to INTEGER for notifications.report_id.
             await client.query(
                 `INSERT INTO public.notifications(user_id, report_id, message, channel)
-                 VALUES ($1, NULL, $2, 'In-App')`,
+                 VALUES ($1, NULL::INTEGER, $2, 'In-App')`,
                 [item.dispatcher_id, `${message} ${alertCompleted ? 'The SOS operation is completed.' : 'Check the remaining active deployments or continue Dispatcher follow-up if further assistance is required.'}`]
             );
         }
 
         await client.query('COMMIT');
+
         return {
             success: true,
             dispatchCompleted: canCloseDispatch,
@@ -765,9 +791,11 @@ async function completeAssignment(userId, assignmentId, outcome, notes = '') {
             remainingResponders: Number(remainingResponders.rows[0].total),
             outcome: leadDecision.rows[0]?.completion_outcome || null
         };
+
     } catch (error) {
         await client.query('ROLLBACK');
         throw error;
+
     } finally {
         client.release();
     }
