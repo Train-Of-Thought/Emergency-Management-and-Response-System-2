@@ -2,7 +2,9 @@
 
 const RESPONDER_API_BASE = window.EMRS_API_BASE_URL || 'http://127.0.0.1:3000';
 
-let responderCsrfToken = '';
+let responderCsrfToken = sessionStorage.getItem('emrs.csrfToken') || '';
+let responderLogoutInProgress = false;
+
 let responderAssignments = [];
 const openResponderCommunication = new Set();
 const loadingResponderCommunication = new Set();
@@ -19,7 +21,6 @@ const RESPONDER_GPS_STORAGE_KEY = 'emrs.responderGpsAssignments';
 
 const RESPONDER_MAP_DEFAULT_CENTER = [10.2447, 123.7967];
 const RESPONDER_ROUTE_SERVICE = 'https://router.project-osrm.org/route/v1/driving';
-
 
 /* ============================== GPS PREFERENCE STORAGE ============================== */
 
@@ -167,7 +168,16 @@ function responderPopup(title, description) {
 
 /* ============================== API SECURITY ============================== */
 
-async function responderGetCsrf() {
+async function responderGetCsrf(forceRefresh = false) {
+    if (forceRefresh) {
+        responderCsrfToken = '';
+        sessionStorage.removeItem('emrs.csrfToken');
+    }
+
+    if (responderCsrfToken) {
+        return responderCsrfToken;
+    }
+
     const response = await fetch(
         `${RESPONDER_API_BASE}/api/csrf/token`,
         {
@@ -186,8 +196,14 @@ async function responderGetCsrf() {
 
     responderCsrfToken = data.csrfToken;
 
+    sessionStorage.setItem(
+        'emrs.csrfToken',
+        responderCsrfToken
+    );
+
     return responderCsrfToken;
 }
+
 
 async function responderRequest(path, options = {}) {
     const method = (options.method || 'GET').toUpperCase();
@@ -217,14 +233,13 @@ async function responderRequest(path, options = {}) {
 
     let data = await response.json().catch(() => ({}));
 
+    // Refresh the token and retry once if CSRF validation fails.
     if (
         response.status === 403 &&
         method !== 'GET' &&
         data.message === 'CSRF token validation failed.'
     ) {
-        responderCsrfToken = '';
-
-        headers['X-CSRF-Token'] = await responderGetCsrf();
+        headers['X-CSRF-Token'] = await responderGetCsrf(true);
 
         response = await fetch(
             `${RESPONDER_API_BASE}${path}`,
@@ -1896,18 +1911,10 @@ async function loadResponderAssignments() {
     }
 }
 
-//* ============================== RESPONDER LOGOUT ============================== */
-
-let responderLogoutInProgress = false;
+/* ============================== RESPONDER LOGOUT ============================== */
 
 async function logoutResponder() {
     if (responderLogoutInProgress) return;
-
-    const confirmed = window.confirm(
-        'Are you sure you want to log out of EMRS?'
-    );
-
-    if (!confirmed) return;
 
     responderLogoutInProgress = true;
 
@@ -1915,28 +1922,16 @@ async function logoutResponder() {
 
     if (button) {
         button.disabled = true;
-        button.textContent = 'Logging out...';
     }
 
     try {
-        const response = await fetch(
-            `${RESPONDER_API_BASE}/api/session/logout`,
-            {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...(responderCsrfToken
-                        ? { 'X-CSRF-Token': responderCsrfToken }
-                        : {})
-                }
-            }
-        );
+        // End the authenticated server session.
+        await responderRequest('/api/session/logout', {
+            method: 'POST'
+        });
 
-        if (!response.ok) {
-            throw new Error('Unable to log out. Please try again.');
-        }
-
+        // Clear the shared CSRF token.
+        sessionStorage.removeItem('emrs.csrfToken');
         responderCsrfToken = '';
 
         // Stop dashboard polling.
@@ -1945,39 +1940,50 @@ async function logoutResponder() {
             responderPollTimer = null;
         }
 
-        // Stop GPS tracking and pending retries.
+        // Stop active GPS tracking.
         [...activeWatches.keys()].forEach(id => {
             stopResponderLocation(id);
         });
 
+        // Stop pending GPS starts.
         [...pendingGpsStarts].forEach(id => {
             stopResponderLocation(id);
         });
 
-        gpsRetryTimers.forEach(timer => clearTimeout(timer));
+        // Clear remaining GPS retry timers.
+        gpsRetryTimers.forEach(timer => {
+            clearTimeout(timer);
+        });
+
         gpsRetryTimers.clear();
 
+        // Clear saved GPS preferences for this session.
         sessionStorage.removeItem(RESPONDER_GPS_STORAGE_KEY);
 
+        // Close all Responder maps.
         clearResponderMaps();
 
-        window.location.replace('../Landing/index.html');
+        // Return to the EMRS landing page.
+        window.location.href = '../Landing/index.html';
 
     } catch (error) {
         responderLogoutInProgress = false;
 
         if (button) {
             button.disabled = false;
-            button.textContent = 'Log Out';
         }
 
-        showResponderAlert(`Logout failed: ${error.message}`);
+        showResponderAlert(
+            error.message || 'Unable to log out. Please try again.'
+        );
     }
 }
 
+
 /* ============================== WORKSPACE INITIALIZATION ============================== */
 
-document.getElementById('refreshResponderHistory')?.addEventListener('click', loadResponderHistory);
+document.getElementById('refreshResponderHistory')
+    ?.addEventListener('click', loadResponderHistory);
 
 document.getElementById('responderLogoutButton')
     ?.addEventListener('click', logoutResponder);
