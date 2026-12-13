@@ -784,3 +784,29 @@
     display: block;
     opacity: 0.75;
 }
+
+/* ============================== RESPONDER LOGOUT BUTTON ============================== */
+
+.responder-logout-button {
+    min-height: 39px;
+    padding: 9px 16px;
+    border: 1px solid #dc3545;
+    border-radius: 999px;
+    background: #fff;
+    color: #dc3545;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+.responder-logout-button:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+.responder-logout-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}

@@ -1896,10 +1896,81 @@ async function loadResponderAssignments() {
     }
 }
 
+/* ============================== RESPONDER LOGOUT ============================== */
+
+let responderLogoutInProgress = false;
+
+async function logoutResponder() {
+    if (responderLogoutInProgress) return;
+
+    const confirmed = window.confirm(
+        'Are you sure you want to log out of EMRS?'
+    );
+
+    if (!confirmed) return;
+
+    responderLogoutInProgress = true;
+
+    const button = document.getElementById('responderLogoutButton');
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = 'Logging out...';
+    }
+
+    // Stop dashboard polling immediately.
+    if (responderPollTimer !== null) {
+        clearInterval(responderPollTimer);
+        responderPollTimer = null;
+    }
+
+    // Stop all active GPS watches and pending retries.
+    [...activeWatches.keys()].forEach(id => {
+        stopResponderLocation(id);
+    });
+
+    [...pendingGpsStarts].forEach(id => {
+        stopResponderLocation(id);
+    });
+
+    gpsRetryTimers.forEach(timer => clearTimeout(timer));
+    gpsRetryTimers.clear();
+
+    // Remove saved GPS preferences for this browser session.
+    sessionStorage.removeItem(RESPONDER_GPS_STORAGE_KEY);
+
+    // Close local map instances.
+    clearResponderMaps();
+
+    try {
+        await responderRequest('/api/session/logout', {
+            method: 'POST'
+        });
+
+        responderCsrfToken = '';
+
+        window.location.replace('../Landing/index.html');
+
+    } catch (error) {
+        responderLogoutInProgress = false;
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = 'Log Out';
+        }
+
+        showResponderAlert(
+            `Logout failed: ${error.message}. Please try again.`
+        );
+    }
+}
 
 /* ============================== WORKSPACE INITIALIZATION ============================== */
 
 document.getElementById('refreshResponderHistory')?.addEventListener('click', loadResponderHistory);
+
+document.getElementById('responderLogoutButton')
+    ?.addEventListener('click', logoutResponder);
 
 loadResponderAssignments();
 loadResponderHistory();
