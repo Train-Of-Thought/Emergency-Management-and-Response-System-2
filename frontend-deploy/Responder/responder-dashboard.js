@@ -1896,7 +1896,7 @@ async function loadResponderAssignments() {
     }
 }
 
-/* ============================== RESPONDER LOGOUT ============================== */
+//* ============================== RESPONDER LOGOUT ============================== */
 
 let responderLogoutInProgress = false;
 
@@ -1918,36 +1918,48 @@ async function logoutResponder() {
         button.textContent = 'Logging out...';
     }
 
-    // Stop dashboard polling immediately.
-    if (responderPollTimer !== null) {
-        clearInterval(responderPollTimer);
-        responderPollTimer = null;
-    }
-
-    // Stop all active GPS watches and pending retries.
-    [...activeWatches.keys()].forEach(id => {
-        stopResponderLocation(id);
-    });
-
-    [...pendingGpsStarts].forEach(id => {
-        stopResponderLocation(id);
-    });
-
-    gpsRetryTimers.forEach(timer => clearTimeout(timer));
-    gpsRetryTimers.clear();
-
-    // Remove saved GPS preferences for this browser session.
-    sessionStorage.removeItem(RESPONDER_GPS_STORAGE_KEY);
-
-    // Close local map instances.
-    clearResponderMaps();
-
     try {
-        await responderRequest('/api/session/logout', {
-            method: 'POST'
-        });
+        const response = await fetch(
+            `${RESPONDER_API_BASE}/api/session/logout`,
+            {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(responderCsrfToken
+                        ? { 'X-CSRF-Token': responderCsrfToken }
+                        : {})
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Unable to log out. Please try again.');
+        }
 
         responderCsrfToken = '';
+
+        // Stop dashboard polling.
+        if (responderPollTimer !== null) {
+            clearInterval(responderPollTimer);
+            responderPollTimer = null;
+        }
+
+        // Stop GPS tracking and pending retries.
+        [...activeWatches.keys()].forEach(id => {
+            stopResponderLocation(id);
+        });
+
+        [...pendingGpsStarts].forEach(id => {
+            stopResponderLocation(id);
+        });
+
+        gpsRetryTimers.forEach(timer => clearTimeout(timer));
+        gpsRetryTimers.clear();
+
+        sessionStorage.removeItem(RESPONDER_GPS_STORAGE_KEY);
+
+        clearResponderMaps();
 
         window.location.replace('../Landing/index.html');
 
@@ -1959,9 +1971,7 @@ async function logoutResponder() {
             button.textContent = 'Log Out';
         }
 
-        showResponderAlert(
-            `Logout failed: ${error.message}. Please try again.`
-        );
+        showResponderAlert(`Logout failed: ${error.message}`);
     }
 }
 
