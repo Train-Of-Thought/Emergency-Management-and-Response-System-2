@@ -784,7 +784,7 @@ function renderSOSAlerts(alerts) {
     if (!alerts.length) {
         const empty = document.createElement('p');
         empty.className = 'empty-state';
-        empty.textContent = 'There are no open SOS alerts.';
+        empty.textContent = 'No SOS alerts have been recorded.';
         list.appendChild(empty);
         return;
     }
@@ -1384,6 +1384,92 @@ async function loadSOSAlerts() {
     }
 }
 
+/* ============================== DISPATCHER INCIDENT HISTORY ============================== */
+
+async function loadDispatcherHistory() {
+    const list = document.getElementById('dispatcherHistoryList');
+    const count = document.getElementById('dispatcherHistoryCount');
+    const type = document.getElementById('historyTypeFilter')?.value || '';
+    if (!list || !count) return;
+
+    list.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'empty-state';
+    loading.textContent = 'Loading incident history...';
+    list.appendChild(loading);
+
+    try {
+        const query = new URLSearchParams({ limit: '200' });
+        if (type) query.set('type', type);
+        const result = await apiRequest(`/api/dispatcher/history?${query.toString()}`);
+        const history = Array.isArray(result.history) ? result.history : [];
+
+        count.textContent = `${history.length} recorded ${history.length === 1 ? 'event' : 'events'}`;
+        list.replaceChildren();
+
+        if (!history.length) {
+            const empty = document.createElement('p');
+            empty.className = 'empty-state';
+            empty.textContent = 'No history records match this filter.';
+            list.appendChild(empty);
+            return;
+        }
+
+        history.forEach(record => {
+            const card = document.createElement('article');
+            card.className = 'dispatcher-history-card';
+
+            const top = document.createElement('div');
+            top.className = 'dispatcher-history-card-top';
+
+            const heading = document.createElement('div');
+            const reference = document.createElement('strong');
+            reference.textContent = record.reference_number || 'Unreferenced record';
+            const typeLabel = document.createElement('span');
+            typeLabel.className = 'dispatcher-history-type';
+            typeLabel.textContent = record.record_type || 'Activity';
+            heading.append(reference, typeLabel);
+
+            const timestamp = document.createElement('time');
+            timestamp.className = 'dispatcher-history-time';
+            if (record.changed_at) {
+                const date = new Date(record.changed_at);
+                timestamp.dateTime = date.toISOString();
+                timestamp.textContent = date.toLocaleString();
+            } else {
+                timestamp.textContent = 'Date unavailable';
+            }
+            top.append(heading, timestamp);
+
+            const description = document.createElement('p');
+            description.className = 'dispatcher-history-description';
+            description.textContent = `${record.emergency_type || 'Emergency'} · ${record.previous_status || 'Initial'} → ${record.new_status || 'Updated'}`;
+
+            const meta = document.createElement('p');
+            meta.className = 'dispatcher-history-meta';
+            const actor = record.changed_by || 'System / Unavailable';
+            const unit = record.unit_code ? ` · Unit ${record.unit_code}` : '';
+            meta.textContent = `Updated by ${actor}${unit}`;
+
+            card.append(top, description, meta);
+            if (record.notes) {
+                const notes = document.createElement('p');
+                notes.className = 'dispatcher-history-notes';
+                notes.textContent = record.notes;
+                card.appendChild(notes);
+            }
+            list.appendChild(card);
+        });
+    } catch (error) {
+        count.textContent = 'History unavailable';
+        list.replaceChildren();
+        const message = document.createElement('p');
+        message.className = 'empty-state';
+        message.textContent = error.message || 'Unable to load incident history.';
+        list.appendChild(message);
+    }
+}
+
 /* ============================== DASHBOARD EVENTS ============================== */
 
 document.getElementById('refreshButton')
@@ -1397,6 +1483,12 @@ document.getElementById('refreshSOSButton')
 
 document.getElementById('refreshSOSMapButton')
     .addEventListener('click', loadSOSAlerts);
+
+document.getElementById('refreshHistoryButton')
+    .addEventListener('click', loadDispatcherHistory);
+
+document.getElementById('historyTypeFilter')
+    .addEventListener('change', loadDispatcherHistory);
 
 document.getElementById('statusFilter')
     .addEventListener('change', renderReports);
@@ -1420,5 +1512,6 @@ document.getElementById('logoutButton')
 /* ============================== INITIALIZE DISPATCHER DASHBOARD ============================== */
 
 loadDispatcherSOSCategories().then(loadDashboard);
+loadDispatcherHistory();
 
 window.setInterval(loadSOSAlerts, 10000);

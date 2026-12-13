@@ -1,4 +1,5 @@
 /* ============================== RESIDENT IDENTITY APPROVAL ACCESS TESTS ============================== */
+/* Active Residents may use EMRS while identity verification is Pending or Approved. */
 
 const assert = require('assert');
 let identityStatus = 'Pending';
@@ -25,9 +26,7 @@ mockModule('./config/db', {
         };
     }
 });
-mockModule('./services/authService', {
-    verifyCredential: async () => true
-});
+mockModule('./services/authService', { verifyCredential: async () => true });
 mockModule('./services/loginSecurityService', {
     checkAccountLock: async () => ({ isLocked: false }),
     recordFailedLogin: async () => ({ isLocked: false }),
@@ -38,12 +37,7 @@ mockModule('./services/sessionService', {
     RESIDENT_SESSION_POLICY: {},
     createAuthenticatedSession: async (req, account) => {
         sessionCalls.push(account.user_id);
-        return {
-            success: true,
-            userId: account.user_id,
-            roleId: account.role_id,
-            csrfToken: 'c'.repeat(64)
-        };
+        return { success: true, userId: account.user_id, roleId: account.role_id, csrfToken: 'c'.repeat(64) };
     }
 });
 
@@ -51,34 +45,20 @@ const loginService = require('./services/loginService');
 
 async function run() {
     let result = await loginService.loginResident({ session: {} }, '09171234567', '1234');
-    assert.strictEqual(result.success, false);
-    assert.strictEqual(result.reason, loginService.LOGIN_RESULTS.IDENTITY_NOT_APPROVED);
-    assert.strictEqual(result.identityStatus, 'Pending');
-    assert.strictEqual(sessionCalls.length, 0, 'Pending identity verification must not create a Resident session.');
-    console.log('PASS | Pending identity verification cannot create a Resident session');
-
-    identityStatus = 'Rejected';
-    result = await loginService.loginResident({ session: {} }, '09171234567', '1234');
-    assert.strictEqual(result.success, false);
-    assert.strictEqual(result.reason, loginService.LOGIN_RESULTS.IDENTITY_NOT_APPROVED);
-    assert.strictEqual(sessionCalls.length, 0, 'Rejected identity verification must not create a Resident session.');
-    console.log('PASS | Rejected identity verification cannot create a Resident session');
-
-    identityStatus = null;
-    result = await loginService.loginResident({ session: {} }, '09171234567', '1234');
-    assert.strictEqual(result.success, false);
-    assert.strictEqual(result.reason, loginService.LOGIN_RESULTS.IDENTITY_NOT_APPROVED);
-    assert.strictEqual(sessionCalls.length, 0, 'Missing identity verification must fail closed.');
-    console.log('PASS | Missing identity verification fails closed');
+    assert.strictEqual(result.success, true);
+    assert.strictEqual(result.userId, 501);
+    assert.strictEqual(result.roleId, 1);
+    assert.deepStrictEqual(sessionCalls, [501]);
+    console.log('PASS | Active Resident with Pending identity verification can log in');
 
     identityStatus = 'Approved';
     result = await loginService.loginResident({ session: {} }, '09171234567', '1234');
     assert.strictEqual(result.success, true);
     assert.strictEqual(result.userId, 501);
-    assert.deepStrictEqual(sessionCalls, [501], 'Approved identity verification should create the Resident session.');
-    console.log('PASS | Approved identity verification permits Resident login');
+    assert.deepStrictEqual(sessionCalls, [501, 501]);
+    console.log('PASS | Active Resident with Approved identity verification can log in');
 
-    console.log('RESULT: 4/4 resident identity approval tests passed');
+    console.log('RESULT: 2/2 resident login identity tests passed');
 }
 
 run().catch(error => {

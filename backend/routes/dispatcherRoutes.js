@@ -12,6 +12,23 @@ const { requireAuthentication, recordMeaningfulActivity, requireRole, ROLE_IDS }
 const router = express.Router();
 const dispatcherOnly = [requireAuthentication(), recordMeaningfulActivity(), requireRole(ROLE_IDS.DISPATCHER)];
 
+/* ============================== DISPATCHER INCIDENT HISTORY ============================== */
+
+router.get('/history', ...dispatcherOnly, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const requestedType = typeof req.query.type === 'string' ? req.query.type : undefined;
+        const history = await dispatcherService.listDispatcherHistory({
+            type: requestedType,
+            limit: req.query.limit
+        });
+        return res.status(200).json({ success: true, history });
+    } catch (error) {
+        console.error('Dispatcher incident history error:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to load incident history.' });
+    }
+});
+
 /* ============================== DISPATCHER OVERVIEW ============================== */
 
 router.get('/summary', ...dispatcherOnly, async (req, res) => {

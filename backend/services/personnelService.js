@@ -14,6 +14,28 @@ async function listAssignedIncidents(userId) {
                     r.status AS report_status, r.reported_at,
                     c.category_name, b.barangay_name, l.address, l.landmark,
                     l.latitude, l.longitude, ru.unit_code, ru.unit_type,
+                    COALESCE((SELECT json_agg(json_build_object(
+                        'dispatch_responder_id', dr.dispatch_responder_id,
+                        'user_id', dr.responder_user_id,
+                        'display_name', COALESCE(NULLIF(rr.full_name, ''), 'Responder'),
+                        'status', dr.assignment_status,
+                        'is_lead', dr.is_lead,
+                        'latitude', rl.latitude,
+                        'longitude', rl.longitude,
+                        'location_updated_at', rl.recorded_at
+                    ) ORDER BY dr.is_lead DESC, dr.assigned_at ASC)
+                    FROM public.dispatch_responders dr
+                    LEFT JOIN LATERAL (
+                        SELECT full_name FROM public.registration_requests
+                        WHERE user_id = dr.responder_user_id
+                        ORDER BY submitted_at DESC LIMIT 1
+                    ) rr ON TRUE
+                    LEFT JOIN LATERAL (
+                        SELECT latitude, longitude, recorded_at FROM public.responder_locations
+                        WHERE dispatch_responder_id = dr.dispatch_responder_id
+                        ORDER BY recorded_at DESC LIMIT 1
+                    ) rl ON TRUE
+                    WHERE dr.dispatch_id = d.dispatch_id), '[]'::json) AS responders,
                     NULL::varchar AS resident_mobile_number
              FROM public.staff_profiles sp
              JOIN public.dispatches d ON d.unit_id = sp.unit_id
@@ -37,7 +59,7 @@ async function listAssignedIncidents(userId) {
                     COALESCE(ic.category_name, 'Emergency SOS') AS category_name, a.category_description, COALESCE(a.category_description, 'Emergency SOS report') AS description, b.barangay_name,
                     NULL::text AS address, NULL::text AS landmark,
                     a.latitude, a.longitude, ru.unit_code, ru.unit_type,
-                    COALESCE((SELECT json_agg(json_build_object('user_id', dr.responder_user_id, 'display_name', COALESCE(NULLIF(rr.full_name, ''), 'Responder'), 'status', dr.assignment_status, 'is_lead', dr.is_lead, 'latitude', rl.latitude, 'longitude', rl.longitude, 'location_updated_at', rl.recorded_at) ORDER BY dr.is_lead DESC, dr.assigned_at ASC)
+                    COALESCE((SELECT json_agg(json_build_object('dispatch_responder_id', dr.dispatch_responder_id, 'user_id', dr.responder_user_id, 'display_name', COALESCE(NULLIF(rr.full_name, ''), 'Responder'), 'status', dr.assignment_status, 'is_lead', dr.is_lead, 'latitude', rl.latitude, 'longitude', rl.longitude, 'location_updated_at', rl.recorded_at) ORDER BY dr.is_lead DESC, dr.assigned_at ASC)
                      FROM public.dispatch_responders dr
                      LEFT JOIN LATERAL (SELECT full_name FROM public.registration_requests WHERE user_id = dr.responder_user_id ORDER BY submitted_at DESC LIMIT 1) rr ON TRUE
                      LEFT JOIN LATERAL (SELECT latitude, longitude, recorded_at FROM public.responder_locations WHERE dispatch_responder_id = dr.dispatch_responder_id ORDER BY recorded_at DESC LIMIT 1) rl ON TRUE
@@ -416,6 +438,59 @@ async function listFieldReports(userId, dispatchId) {
     return result.rows;
 }
 
+/* ============================== RESPONDER INSTRUCTIONS ============================== */
+
+async function sendResponderInstruction(userId, dispatchId, dispatchResponderId, instructionText) {
+    const text = typeof instructionText === 'string' ? instructionText.trim() : '';
+    if (!text || text.length > 2000) return { success: false, reason: 'invalid_input' };
+
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const assignment = await client.query(
+            `SELECT d.dispatch_id, dr.dispatch_responder_id, dr.responder_user_id
+             FROM public.dispatches d
+             JOIN public.staff_profiles sp ON sp.unit_id = d.unit_id AND sp.user_id = $1
+             JOIN public.dispatch_responders dr ON dr.dispatch_id = d.dispatch_id
+             JOIN public.users responder ON responder.user_id = dr.responder_user_id
+             WHERE d.dispatch_id = $2
+               AND dr.dispatch_responder_id = $3
+               AND responder.role_id = 5
+               AND responder.account_status = 'Active'
+               AND dr.assignment_status NOT IN ('Completed', 'Unable to Respond')
+               AND d.dispatch_status NOT IN ('Completed', 'Cancelled', 'Unable to Respond')
+             FOR UPDATE OF d, dr`,
+            [userId, dispatchId, dispatchResponderId]
+        );
+        if (!assignment.rowCount) {
+            await client.query('ROLLBACK');
+            return { success: false, reason: 'not_found_or_inactive' };
+        }
+
+        const inserted = await client.query(
+            `INSERT INTO public.dispatch_responder_instructions
+                (dispatch_id, dispatch_responder_id, sender_user_id, instruction_text)
+             VALUES ($1, $2, $3, $4)
+             RETURNING instruction_id, dispatch_id, dispatch_responder_id, instruction_text, is_read, created_at`,
+            [dispatchId, dispatchResponderId, userId, text]
+        );
+
+        await client.query(
+            `INSERT INTO public.notifications (user_id, report_id, message, channel)
+             VALUES ($1, NULL, $2, 'In-App')`,
+            [assignment.rows[0].responder_user_id, `New instruction from Personnel for dispatch ${dispatchId}: ${text.slice(0, 180)}`]
+        );
+
+        await client.query('COMMIT');
+        return { success: true, instruction: inserted.rows[0] };
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+}
+
 /* ============================== PERSONNEL NOTIFICATIONS ============================== */
 
 async function listPersonnelNotifications(userId) {
@@ -444,5 +519,5 @@ module.exports = {
     listAssignedIncidents,
     updateAssignmentProgress,
     recordResponseUnitLocation, getPersonnelOverview, listCompletedIncidents,
-    createFieldReport, listFieldReports, listPersonnelNotifications, markPersonnelNotificationRead
+    createFieldReport, listFieldReports, sendResponderInstruction, listPersonnelNotifications, markPersonnelNotificationRead
 };

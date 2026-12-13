@@ -109,6 +109,34 @@ router.post('/assignments/:dispatchId/field-reports', requireTrustedOrigin, requ
     }
 });
 
+/* ============================== SEND RESPONDER INSTRUCTIONS ============================== */
+
+router.post('/assignments/:dispatchId/responders/:dispatchResponderId/instructions', requireTrustedOrigin, requireCsrfToken, ...personnelOnly, async (req, res) => {
+    try {
+        const dispatchId = Number(req.params.dispatchId);
+        const dispatchResponderId = Number(req.params.dispatchResponderId);
+        if (!Number.isInteger(dispatchId) || dispatchId <= 0 || !Number.isInteger(dispatchResponderId) || dispatchResponderId <= 0) {
+            return res.status(400).json({ success: false, message: 'Invalid assignment or Responder identifier.' });
+        }
+        const result = await personnelService.sendResponderInstruction(
+            req.session.userId, dispatchId, dispatchResponderId, req.body.instructionText
+        );
+        if (!result.success) {
+            return res.status(result.reason === 'not_found_or_inactive' ? 404 : 400).json({
+                success: false,
+                message: result.reason === 'not_found_or_inactive'
+                    ? 'This Responder is no longer assigned to an active incident in your response unit.'
+                    : 'Enter an instruction of up to 2,000 characters.',
+                reason: result.reason
+            });
+        }
+        return res.status(201).json({ success: true, instruction: result.instruction, message: 'Instruction sent to the Responder.' });
+    } catch (error) {
+        console.error('Personnel responder instruction error:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to send the Responder instruction.' });
+    }
+});
+
 /* ============================== PERSONNEL NOTIFICATIONS ============================== */
 
 router.get('/notifications', ...personnelOnly, async (req, res) => {

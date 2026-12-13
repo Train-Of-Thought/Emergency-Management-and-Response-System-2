@@ -17,6 +17,18 @@ router.get('/assignments', ...responderOnly, async (req, res) => {
     }
 });
 
+router.get('/history', ...responderOnly, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+
+    try {
+        const history = await responderService.listResponderHistory(req.session.userId, req.query.limit);
+        return res.status(200).json({ success: true, history });
+    } catch (error) {
+        console.error('Responder response history error:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to load your completed response history.' });
+    }
+});
+
 router.patch('/assignments/:assignmentId/status', requireTrustedOrigin, requireCsrfToken, ...responderOnly, async (req, res) => {
     try {
         const assignmentId = Number(req.params.assignmentId);
@@ -106,6 +118,31 @@ router.post('/assignments/:assignmentId/field-reports', requireTrustedOrigin, re
     } catch (error) {
         console.error('Responder field report submission error:', error.message);
         return res.status(500).json({ success: false, message: 'Unable to submit field report.' });
+    }
+});
+
+router.get('/assignments/:assignmentId/instructions', ...responderOnly, async (req, res) => {
+    try {
+        const assignmentId = Number(req.params.assignmentId);
+        if (!Number.isInteger(assignmentId) || assignmentId <= 0) return res.status(400).json({ success: false, message: 'Invalid deployment assignment.' });
+        const instructions = await responderService.listResponderInstructions(req.session.userId, assignmentId);
+        return res.status(200).json({ success: true, instructions });
+    } catch (error) {
+        console.error('Responder instruction list error:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to load Personnel instructions.' });
+    }
+});
+
+router.patch('/instructions/:instructionId/read', requireTrustedOrigin, requireCsrfToken, ...responderOnly, async (req, res) => {
+    try {
+        const instructionId = Number(req.params.instructionId);
+        if (!Number.isInteger(instructionId) || instructionId <= 0) return res.status(400).json({ success: false, message: 'Invalid instruction identifier.' });
+        const updated = await responderService.markResponderInstructionRead(req.session.userId, instructionId);
+        if (!updated) return res.status(404).json({ success: false, message: 'Instruction not found.' });
+        return res.status(200).json({ success: true, instruction: updated });
+    } catch (error) {
+        console.error('Responder instruction read error:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to mark the instruction as read.' });
     }
 });
 

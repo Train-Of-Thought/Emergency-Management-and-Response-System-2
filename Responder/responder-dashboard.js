@@ -4,6 +4,8 @@ const RESPONDER_API_BASE = window.EMRS_API_BASE_URL || 'http://127.0.0.1:3000';
 
 let responderCsrfToken = '';
 let responderAssignments = [];
+const openResponderCommunication = new Set();
+const loadingResponderCommunication = new Set();
 let responderPollTimer = null;
 let responderRenderSignature = '';
 
@@ -776,6 +778,7 @@ async function updateResponderStatus(assignmentId, status) {
         );
 
         await loadResponderAssignments();
+        await loadResponderHistory();
 
     } catch (error) {
         showResponderAlert(error.message);
@@ -1122,6 +1125,88 @@ function getResponderRenderSignature(assignments) {
 
 
 /* ============================== ASSIGNMENT RENDERING ============================== */
+
+async function loadResponderCommunication(assignment, container) {
+    const assignmentId = Number(assignment.dispatch_responder_id);
+    if (!Number.isInteger(assignmentId) || loadingResponderCommunication.has(assignmentId)) return;
+    loadingResponderCommunication.add(assignmentId);
+    container.textContent = 'Loading field updates and Personnel instructions...';
+
+    try {
+        const [reportData, instructionData] = await Promise.all([
+            responderRequest(`/api/responder/assignments/${assignmentId}/field-reports`),
+            responderRequest(`/api/responder/assignments/${assignmentId}/instructions`)
+        ]);
+        if (!container.isConnected || !openResponderCommunication.has(assignmentId)) return;
+        container.replaceChildren();
+
+        const instructions = Array.isArray(instructionData.instructions) ? instructionData.instructions : [];
+        const reports = Array.isArray(reportData.reports) ? reportData.reports : [];
+
+        const instructionHeading = document.createElement('h4');
+        instructionHeading.textContent = 'Personnel instructions';
+        container.appendChild(instructionHeading);
+        if (!instructions.length) {
+            const empty = document.createElement('p');
+            empty.textContent = 'No instructions have been sent for this deployment.';
+            container.appendChild(empty);
+        }
+        instructions.forEach(instruction => {
+            const entry = document.createElement('article');
+            entry.className = 'responder-instruction-entry';
+            const heading = document.createElement('strong');
+            heading.textContent = `${instruction.sender_name || 'Personnel'} · ${instruction.is_read ? 'Read' : 'New instruction'}`;
+            const body = document.createElement('p');
+            body.textContent = instruction.instruction_text;
+            const time = document.createElement('small');
+            time.textContent = new Date(instruction.created_at).toLocaleString();
+            entry.append(heading, body, time);
+            if (!instruction.is_read) {
+                const readButton = document.createElement('button');
+                readButton.type = 'button';
+                readButton.textContent = 'Mark as Read';
+                readButton.addEventListener('click', async () => {
+                    readButton.disabled = true;
+                    try {
+                        await responderRequest(`/api/responder/instructions/${instruction.instruction_id}/read`, { method: 'PATCH' });
+                        instruction.is_read = true;
+                        heading.textContent = `${instruction.sender_name || 'Personnel'} · Read`;
+                        readButton.remove();
+                    } catch (error) {
+                        showResponderAlert(error.message);
+                        readButton.disabled = false;
+                    }
+                });
+                entry.appendChild(readButton);
+            }
+            container.appendChild(entry);
+        });
+
+        const reportHeading = document.createElement('h4');
+        reportHeading.textContent = 'Field updates';
+        container.appendChild(reportHeading);
+        if (!reports.length) {
+            const empty = document.createElement('p');
+            empty.textContent = 'No field updates have been recorded yet.';
+            container.appendChild(empty);
+        }
+        reports.forEach(report => {
+            const entry = document.createElement('article');
+            const heading = document.createElement('strong');
+            heading.textContent = `${report.author_name || 'EMRS Staff'} · ${report.report_type}`;
+            const body = document.createElement('p');
+            body.textContent = report.report_text;
+            const time = document.createElement('small');
+            time.textContent = new Date(report.created_at).toLocaleString();
+            entry.append(heading, body, time);
+            container.appendChild(entry);
+        });
+    } catch (error) {
+        if (container.isConnected) container.textContent = error.message || 'Unable to load field communication.';
+    } finally {
+        loadingResponderCommunication.delete(assignmentId);
+    }
+}
 
 function renderResponderAssignments() {
     const target = document.getElementById(
@@ -1562,65 +1647,25 @@ function renderResponderAssignments() {
         communicationList.textContent =
             'Open to load the latest shared field updates.';
 
-        communicationDetails.addEventListener(
-            'toggle',
-            async () => {
-                if (!communicationDetails.open) return;
-
-                communicationList.textContent =
-                    'Loading shared updates...';
-
-                try {
-                    const data = await responderRequest(
-                        `/api/responder/assignments/${assignment.dispatch_responder_id}/field-reports`
-                    );
-
-                    communicationList.replaceChildren();
-
-                    if (!data.reports.length) {
-                        communicationList.textContent =
-                            'No field updates have been recorded yet.';
-
-                        return;
-                    }
-
-                    data.reports.forEach(report => {
-                        const entry = document.createElement('article');
-
-                        const heading = document.createElement('strong');
-
-                        heading.textContent =
-                            `${report.author_name || 'EMRS Staff'} · ${report.report_type}`;
-
-                        const body = document.createElement('p');
-
-                        body.textContent = report.report_text;
-
-                        const time = document.createElement('small');
-
-                        time.textContent = new Date(
-                            report.created_at
-                        ).toLocaleString();
-
-                        entry.append(
-                            heading,
-                            body,
-                            time
-                        );
-
-                        communicationList.appendChild(entry);
-                    });
-
-                } catch (error) {
-                    communicationList.textContent = error.message;
-                }
+        communicationDetails.addEventListener('toggle', () => {
+            const assignmentId = Number(assignment.dispatch_responder_id);
+            if (communicationDetails.open) {
+                openResponderCommunication.add(assignmentId);
+                loadResponderCommunication(assignment, communicationList);
+            } else {
+                openResponderCommunication.delete(assignmentId);
             }
-        );
+        });
 
         communicationDetails.append(
             communicationSummary,
             communicationList
         );
+
+        communicationDetails.open = openResponderCommunication.has(Number(assignment.dispatch_responder_id));
+        if (communicationDetails.open) {
+            loadResponderCommunication(assignment, communicationList);
+        }
 
         card.appendChild(communicationDetails);
 
@@ -1729,6 +1774,43 @@ function renderResponderAssignments() {
 }
 
 
+/* ============================== RESPONDER RESPONSE HISTORY ============================== */
+
+async function loadResponderHistory() {
+    const container = document.getElementById('responderHistoryList');
+    if (!container) return;
+    try {
+        const result = await responderRequest('/api/responder/history?limit=50');
+        const history = Array.isArray(result.history) ? result.history : [];
+        container.replaceChildren();
+        if (!history.length) {
+            const empty = document.createElement('p');
+            empty.className = 'responder-empty';
+            empty.textContent = 'No past response assignments are recorded for your account yet.';
+            container.appendChild(empty);
+            return;
+        }
+        history.forEach(item => {
+            const card = document.createElement('article');
+            card.className = 'responder-history-card';
+            const title = document.createElement('strong');
+            title.textContent = `${item.reference_number || `Dispatch ${item.dispatch_id}`} · ${item.emergency_type || 'Emergency'}`;
+            const meta = document.createElement('small');
+            const completedAt = item.completed_at || item.dispatch_completed_at || item.assigned_at;
+            meta.textContent = `${item.unit_code || 'Response unit'} · ${completedAt ? new Date(completedAt).toLocaleString() : 'Date unavailable'}`;
+            const status = document.createElement('span');
+            status.className = 'responder-history-status';
+            status.textContent = item.assignment_status;
+            const details = document.createElement('p');
+            details.textContent = item.responder_notes || item.description || 'No additional field notes.';
+            card.append(title, meta, status, details);
+            container.appendChild(card);
+        });
+    } catch (error) {
+        container.textContent = error.message || 'Unable to load response history.';
+    }
+}
+
 /* ============================== LOAD RESPONDER ASSIGNMENTS ============================== */
 
 async function loadResponderAssignments() {
@@ -1817,7 +1899,10 @@ async function loadResponderAssignments() {
 
 /* ============================== WORKSPACE INITIALIZATION ============================== */
 
+document.getElementById('refreshResponderHistory')?.addEventListener('click', loadResponderHistory);
+
 loadResponderAssignments();
+loadResponderHistory();
 
 responderPollTimer = setInterval(
     loadResponderAssignments,

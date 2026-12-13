@@ -13,7 +13,7 @@ async function run() {
            AND ((table_name = 'sos_alerts' AND column_name IN ('resident_id', 'guest_access_token_hash'))
              OR (table_name = 'user_mfa' AND column_name = 'last_used_step')
              OR (table_name = 'dispatches' AND column_name IN ('sos_alert_id', 'completion_requested_at'))
-             OR (table_name = 'sos_alerts' AND column_name IN ('category_id', 'category_description'))`
+             OR (table_name = 'sos_alerts' AND column_name IN ('category_id', 'category_description')))`
     );
     const columns = new Map(columnResult.rows.map(row => [`${row.table_name}.${row.column_name}`, row]));
 

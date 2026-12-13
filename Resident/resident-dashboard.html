@@ -51,6 +51,19 @@
             <p class="sos-instruction" id="sosInstruction">
                 Hold the button to start a short countdown before your SOS alert is sent to the Dispatcher.
             </p>
+
+            <!-- ============================== ACTIVE SOS TRACKING SHORTCUT ============================== -->
+
+            <button
+                type="button"
+                class="view-active-sos-button"
+                id="viewActiveSOSButton"
+                hidden
+            >
+                <span aria-hidden="true">⌖</span>
+                <span id="viewActiveSOSText">View Active SOS Tracking</span>
+                <span aria-hidden="true">→</span>
+            </button>
         </section>
 
                 <!-- ============================== TOP BAR ============================== -->
@@ -188,8 +201,8 @@
                 <div class="report-header">
                     <div>
                         <p class="section-eyebrow">PERSONAL ACTIVITY</p>
-                        <h2 id="reportHeading">My Emergency Reports</h2>
-                        <p class="report-details">Reports submitted through your resident account</p>
+                        <h2 id="reportHeading">My Emergency History</h2>
+                        <p class="report-details">Emergency reports and SOS alerts submitted through your resident account</p>
                     </div>
                 </div>
 

@@ -266,6 +266,49 @@ function renderAssignments() {
         }
         detailsDisclosure.append(summary, detailsContent);
 
+        const responderInstructions = document.createElement('details');
+        responderInstructions.className = 'personnel-field-report-details';
+        const responderInstructionsSummary = document.createElement('summary');
+        responderInstructionsSummary.textContent = 'Instructions to deployed Responders';
+        const responderInstructionsContent = document.createElement('div');
+        responderInstructionsContent.className = 'personnel-field-report-content';
+        if (Array.isArray(item.responders) && item.responders.length) {
+            item.responders.forEach(responder => {
+                const responderBlock = document.createElement('section');
+                responderBlock.className = 'personnel-responder-instruction';
+                const responderLabel = document.createElement('strong');
+                responderLabel.textContent = `${responder.display_name || 'Responder'}${responder.is_lead ? ' · Lead Responder' : ''}`;
+                const instructionText = document.createElement('textarea');
+                instructionText.rows = 2;
+                instructionText.maxLength = 2000;
+                instructionText.placeholder = 'Write an operational instruction for this Responder (max 2,000 characters).';
+                instructionText.setAttribute('aria-label', `Instruction for ${responder.display_name || 'Responder'}`);
+                const sendInstructionButton = document.createElement('button');
+                sendInstructionButton.type = 'button';
+                sendInstructionButton.className = 'secondary-button';
+                sendInstructionButton.textContent = 'Send Instruction';
+                sendInstructionButton.disabled = !responder.dispatch_responder_id;
+                sendInstructionButton.addEventListener('click', async () => {
+                    if (!instructionText.value.trim()) { showToast('Enter an instruction before sending.'); instructionText.focus(); return; }
+                    sendInstructionButton.disabled = true;
+                    try {
+                        await personnelRequest(`/api/personnel/assignments/${item.dispatch_id}/responders/${responder.dispatch_responder_id}/instructions`, {
+                            method: 'POST',
+                            body: JSON.stringify({ instructionText: instructionText.value.trim() })
+                        });
+                        instructionText.value = '';
+                        showToast(`Instruction sent to ${responder.display_name || 'Responder'}.`);
+                    } catch (error) { showToast(error.message); }
+                    finally { sendInstructionButton.disabled = false; }
+                });
+                responderBlock.append(responderLabel, instructionText, sendInstructionButton);
+                responderInstructionsContent.appendChild(responderBlock);
+            });
+        } else {
+            responderInstructionsContent.textContent = 'No deployed Responders are assigned to this incident.';
+        }
+        responderInstructions.append(responderInstructionsSummary, responderInstructionsContent);
+
         const actions = document.createElement('div');
         actions.className = 'incident-actions personnel-assignment-actions';
         const reporterLatitude = Number(item.latitude);
@@ -397,7 +440,7 @@ function renderAssignments() {
         fieldReportContent.append(fieldReportType, fieldReportText, fieldReportButton, fieldReportList);
         fieldReportDetails.append(fieldReportSummary, fieldReportContent);
 
-        card.append(top, details, description, detailsDisclosure, actions, fieldReportDetails);
+        card.append(top, details, description, detailsDisclosure, responderInstructions, actions, fieldReportDetails);
         queueList.appendChild(card);
     });
 }

@@ -65,6 +65,11 @@
                     <span>Operations Map</span>
                 </a>
 
+                <a href="#incident-history" class="dispatcher-nav-link" data-page="incident-history">
+                    <span class="dispatcher-nav-icon">▤</span>
+                    <span>Incident History</span>
+                </a>
+
             </nav>
 
             <div class="dispatcher-sidebar-status">
@@ -140,7 +145,7 @@
                             <span class="dispatcher-stat-icon">▤</span>
                             <small>Total Reports</small>
                             <strong id="totalReports">—</strong>
-                            <span class="dispatcher-stat-note">All recorded reports</span>
+                            <span class="dispatcher-stat-note">Formal incident reports (SOS shown separately)</span>
                         </article>
 
                         <article class="dispatcher-stat-card">
@@ -168,7 +173,7 @@
                             <span class="dispatcher-stat-icon green">✓</span>
                             <small>Resolved</small>
                             <strong id="resolvedReports">—</strong>
-                            <span class="dispatcher-stat-note">Completed incidents</span>
+                            <span class="dispatcher-stat-note">Resolved formal reports</span>
                         </article>
 
                     </section>
@@ -383,6 +388,42 @@
 
                     </section>
 
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- INCIDENT HISTORY                                                 -->
+                <!-- ================================================================ -->
+
+                <section class="dispatcher-page-view" data-view="incident-history" id="incident-history">
+                    <div class="dispatcher-heading">
+                        <div>
+                            <p class="eyebrow">AUDIT AND RECORDS</p>
+                            <h1>Incident History</h1>
+                            <p>Review recorded incident, dispatch, and SOS status changes.</p>
+                        </div>
+                        <button id="refreshHistoryButton" type="button">↻ Refresh History</button>
+                    </div>
+
+                    <section class="dispatcher-panel dispatcher-history-panel" aria-labelledby="dispatcherHistoryTitle">
+                        <div class="panel-title">
+                            <div>
+                                <h2 id="dispatcherHistoryTitle">Emergency Activity Log</h2>
+                                <p id="dispatcherHistoryCount" role="status">Loading recorded activity...</p>
+                            </div>
+                            <label class="dispatcher-history-filter" for="historyTypeFilter">
+                                <span>Record type</span>
+                                <select id="historyTypeFilter">
+                                    <option value="">All records</option>
+                                    <option value="Incident">Incident reports</option>
+                                    <option value="Dispatch">Dispatch activity</option>
+                                    <option value="SOS">SOS alerts</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="dispatcherHistoryList" class="dispatcher-history-list" aria-live="polite">
+                            <p class="empty-state">Loading incident history...</p>
+                        </div>
+                    </section>
                 </section>
 
                 <!-- ============================== FOOTER ============================== -->

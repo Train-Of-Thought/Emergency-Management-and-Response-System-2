@@ -1380,3 +1380,114 @@
         animation-iteration-count: 1 !important;
     }
 }
+
+/* ============================== DISPATCHER INCIDENT HISTORY ============================== */
+
+.dispatcher-history-panel {
+    margin-top: 18px;
+}
+
+.dispatcher-history-filter {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #526477;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dispatcher-history-filter select {
+    min-height: 40px;
+    min-width: 165px;
+    padding: 8px 11px;
+    border: 1px solid #d6e0e7;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #24364b;
+    font: inherit;
+}
+
+.dispatcher-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 18px;
+}
+
+.dispatcher-history-card {
+    padding: 15px 16px;
+    border: 1px solid #e0e8ed;
+    border-left: 4px solid #173c61;
+    border-radius: 10px;
+    background: #fbfdfe;
+}
+
+.dispatcher-history-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.dispatcher-history-card-top > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+}
+
+.dispatcher-history-card strong {
+    color: #173c61;
+    font-size: 14px;
+}
+
+.dispatcher-history-type {
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: #e9f0f5;
+    color: #34536e;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.dispatcher-history-time,
+.dispatcher-history-meta {
+    color: #71808d;
+    font-size: 11px;
+}
+
+.dispatcher-history-description {
+    margin: 10px 0 5px;
+    color: #263e55;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dispatcher-history-meta,
+.dispatcher-history-notes {
+    margin: 4px 0 0;
+    line-height: 1.5;
+}
+
+.dispatcher-history-notes {
+    color: #526477;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+    .dispatcher-history-filter,
+    .dispatcher-history-filter select {
+        width: 100%;
+    }
+
+    .dispatcher-history-filter {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dispatcher-history-card-top {
+        flex-direction: column;
+    }
+}

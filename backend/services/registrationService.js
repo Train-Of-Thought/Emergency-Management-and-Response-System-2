@@ -107,11 +107,29 @@ async function startRegistration(req) {
         );
     }
 
-    return {
-        success: true,
-        reused: result.reused === true,
-        stage: req.session.registration.stage
-    };
+    /* ============================== SAFE REGISTRATION DETAILS ============================== */
+
+const registration = req.session.registration;
+
+const savedDetails =
+    registration.stage === REGISTRATION_STAGES.ACCOUNT_DETAILS &&
+    registration.accountDetails
+        ? {
+            firstName: registration.accountDetails.firstName,
+            middleName: registration.accountDetails.middleName || '',
+            surname: registration.accountDetails.surname,
+            completeAddress: registration.accountDetails.completeAddress,
+            mobileNumber: registration.accountDetails.mobileNumber,
+            barangayId: registration.accountDetails.barangayId
+        }
+        : null;
+
+return {
+    success: true,
+    reused: result.reused === true,
+    stage: registration.stage,
+    accountDetails: savedDetails
+};
 }
 
 /* ============================== VALIDATE ACCOUNT DETAILS ============================== */
@@ -189,7 +207,9 @@ async function validateAccountDetails(details) {
         );
     }
 
-    if (!/^\d{4}$/.test(mpin)) {
+        /* ============================== OPTIONAL MPIN VALIDATION ============================== */
+
+    if (mpin && !/^\d{4}$/.test(mpin)) {
         throw registrationError(
             'Your MPIN must contain exactly four digits.'
         );
@@ -248,10 +268,24 @@ async function saveAccountDetails(req, details) {
     // Hash the MPIN before placing it in the server-side session.
     // Never store the raw MPIN in the session or database.
 
-    const mpinHash = await hashCredential(
-        validatedDetails.mpin
-    );
+/* ============================== PRESERVE OR UPDATE MPIN ============================== */
 
+// Keep the existing MPIN hash when the user is only editing personal details.
+// Never return the hash to the browser.
+
+let mpinHash = registration.accountDetails?.mpinHash || null;
+
+if (validatedDetails.mpin) {
+    mpinHash = await hashCredential(validatedDetails.mpin);
+}
+
+if (!mpinHash) {
+    throw registrationError(
+        'Please create a four-digit MPIN.',
+        400,
+        'MPIN_REQUIRED'
+    );
+}
     registration.accountDetails = {
         firstName: validatedDetails.firstName,
         middleName: validatedDetails.middleName,
@@ -273,6 +307,140 @@ async function saveAccountDetails(req, details) {
         stage: registration.stage
     };
 }
+
+/* ============================== RETURN TO ACCOUNT DETAILS ============================== */
+
+/* ============================== RETURN TO ACCOUNT DETAILS ============================== */
+
+async function returnToAccountDetails(req) {
+    const registration = req.session?.registration;
+
+    if (!registration) {
+        throw registrationError(
+            'A valid registration session is required.',
+            401,
+            'REGISTRATION_SESSION_REQUIRED'
+        );
+    }
+
+    if (
+        registration.stage !== REGISTRATION_STAGES.MOBILE_VERIFICATION ||
+        registration.mobileVerified === true
+    ) {
+        throw registrationError(
+            'Account details can no longer be edited at this stage.',
+            409,
+            'INVALID_REGISTRATION_STAGE'
+        );
+    }
+
+    if (!registration.accountDetails) {
+        throw registrationError(
+            'Your saved account details could not be found.',
+            409,
+            'ACCOUNT_DETAILS_NOT_FOUND'
+        );
+    }
+
+    /* ============================== CHECK AND INVALIDATE OTP ============================== */
+
+    if (registration.verificationId) {
+        const client = await pool.connect();
+        let transactionStarted = false;
+
+        try {
+            await client.query('BEGIN');
+            transactionStarted = true;
+
+            const otpResult = await client.query(
+                `SELECT
+                    verification_id,
+                    verified_at,
+                    invalidated_at
+                 FROM public.mobile_verification_codes
+                 WHERE verification_id = $1
+                   AND mobile_number = $2
+                 FOR UPDATE`,
+                [
+                    registration.verificationId,
+                    registration.accountDetails.mobileNumber
+                ]
+            );
+
+            if (otpResult.rowCount !== 1) {
+                throw registrationError(
+                    'The verification record could not be found. Please refresh your registration.',
+                    409,
+                    'OTP_RECORD_NOT_FOUND'
+                );
+            }
+
+            const otpRecord = otpResult.rows[0];
+
+            if (otpRecord.verified_at !== null) {
+                throw registrationError(
+                    'Your mobile number has already been verified. You cannot return to account details.',
+                    409,
+                    'OTP_ALREADY_VERIFIED'
+                );
+            }
+
+            if (otpRecord.invalidated_at === null) {
+                const invalidationResult = await client.query(
+                    `UPDATE public.mobile_verification_codes
+                     SET invalidated_at = statement_timestamp()
+                     WHERE verification_id = $1
+                       AND verified_at IS NULL
+                       AND invalidated_at IS NULL`,
+                    [registration.verificationId]
+                );
+
+                if (invalidationResult.rowCount !== 1) {
+                    throw registrationError(
+                        'Unable to invalidate the previous verification code.',
+                        409,
+                        'OTP_INVALIDATION_FAILED'
+                    );
+                }
+            }
+
+            await client.query('COMMIT');
+            transactionStarted = false;
+
+        } catch (error) {
+            if (transactionStarted) {
+                try {
+                    await client.query('ROLLBACK');
+                } catch (rollbackError) {
+                    console.error(
+                        'OTP invalidation rollback failed:',
+                        rollbackError.message
+                    );
+                }
+            }
+
+            throw error;
+
+        } finally {
+            client.release();
+        }
+    }
+
+    /* ============================== RESTORE ACCOUNT DETAILS STAGE ============================== */
+
+    registration.verificationId = null;
+    registration.mobileVerified = false;
+    registration.stage = REGISTRATION_STAGES.ACCOUNT_DETAILS;
+
+    await saveSession(req);
+
+    return {
+        success: true,
+        message: 'You can now edit your account details.',
+        stage: registration.stage
+    };
+}
+
 
 /* ============================== REQUEST MOBILE OTP ============================== */
 
@@ -699,6 +867,7 @@ async function submitStaffRegistrationRequest(input) {
     }
 }
 
+
 /* ============================== EXPORT FUNCTIONS ============================== */
 
 module.exports = {
@@ -706,6 +875,7 @@ module.exports = {
     getBarangays,
     startRegistration,
     saveAccountDetails,
+    returnToAccountDetails,
     requestRegistrationOTP,
     verifyRegistrationOTP,
     completeRegistration,

@@ -71,7 +71,7 @@ async function createSOSAlert(residentId, input = {}) {
     const result = await pool.query(
         `INSERT INTO public.sos_alerts
             (resident_id, request_id, reference_number, category_id, category_description, latitude, longitude, location_status, reporter_location_updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $6 IS NOT NULL THEN CURRENT_TIMESTAMP END)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $6::numeric IS NOT NULL THEN CURRENT_TIMESTAMP END)
          ON CONFLICT (request_id) DO NOTHING
          RETURNING alert_id, reference_number, alert_status, category_id, category_description, location_status, created_at`,
         [residentId, requestId, createSOSReferenceNumber(), category.categoryId, category.description, latitude, longitude, locationStatus]
@@ -167,6 +167,37 @@ async function enrichSOSStatus(alert) {
     alert.timeline = timeline.rows;
     alert.status_history = timeline.rows.map(entry => ({ status: entry.new_status, changed_at: entry.changed_at, notes: entry.notes }));
     return alert;
+}
+
+/* ============================== RESIDENT SOS HISTORY ============================== */
+
+async function getResidentSOSHistory(residentId) {
+    const result = await pool.query(
+        `SELECT a.alert_id, a.reference_number, a.alert_status, a.category_description,
+                a.created_at, a.acknowledged_at, a.closed_at,
+                COALESCE(ic.category_name, 'Emergency SOS') AS emergency_type,
+                d.dispatch_id, d.dispatch_status, d.assigned_at, d.dispatched_at,
+                d.arrived_at, d.completed_at, ru.unit_code, ru.unit_type,
+                COALESCE(b.barangay_name, 'Location unavailable') AS barangay_name
+         FROM public.sos_alerts a
+         LEFT JOIN public.incident_categories ic ON ic.category_id = a.category_id
+         LEFT JOIN public.resident_profiles rp ON rp.user_id = a.resident_id
+         LEFT JOIN public.barangays b ON b.barangay_id = rp.barangay_id
+         LEFT JOIN LATERAL (
+             SELECT d1.dispatch_id, d1.dispatch_status, d1.assigned_at,
+                    d1.dispatched_at, d1.arrived_at, d1.completed_at, d1.unit_id
+             FROM public.dispatches d1
+             WHERE d1.sos_alert_id = a.alert_id
+             ORDER BY d1.assigned_at DESC
+             LIMIT 1
+         ) d ON TRUE
+         LEFT JOIN public.response_units ru ON ru.unit_id = d.unit_id
+         WHERE a.resident_id = $1
+         ORDER BY a.created_at DESC
+         LIMIT 100`,
+        [residentId]
+    );
+    return result.rows;
 }
 
 async function getGuestSOSStatus(referenceNumber, guestAccessToken) {
@@ -980,6 +1011,7 @@ module.exports = {
     createGuestSOSAlert,
     getGuestSOSStatus,
     getResidentSOSStatus,
+    getResidentSOSHistory,
     listSOSAlerts,
     acknowledgeSOSAlert,
     assignSOSResponseUnit,

@@ -13,33 +13,63 @@ const REPORT_TRANSITIONS = Object.freeze({
 
 /* ============================== REPORT QUEUE ============================== */
 
+
 async function listReports({ status, limit = 50, offset = 0 } = {}) {
     const values = [];
     let filter = '';
+
     if (status) {
         values.push(status);
         filter = `WHERE r.status = $${values.length}`;
     }
+
     values.push(limit, offset);
 
     const result = await pool.query(
-        `SELECT r.report_id, r.reference_number, r.report_source, r.description,
-                r.severity, r.status, r.incident_datetime, r.reported_at,
-                c.category_name, b.barangay_name, l.address, l.landmark,
-                l.latitude, l.longitude,
-                rp.first_name, rp.middle_name, rp.surname
+        `SELECT
+            r.report_id,
+            r.reference_number,
+            r.report_source,
+            r.description,
+            r.severity,
+            r.status,
+            r.incident_datetime,
+            r.reported_at,
+            COALESCE(c.category_name, 'Uncategorized') AS category_name,
+            COALESCE(b.barangay_name, 'Location unavailable') AS barangay_name,
+            COALESCE(l.address, 'Address unavailable') AS address,
+            l.landmark,
+            l.latitude,
+            l.longitude,
+            rp.first_name,
+            rp.middle_name,
+            rp.surname
          FROM public.incident_reports r
-         JOIN public.incident_categories c ON c.category_id = r.category_id
-         JOIN public.incident_locations l ON l.report_id = r.report_id
-         JOIN public.barangays b ON b.barangay_id = l.barangay_id
-         LEFT JOIN public.resident_profiles rp ON rp.user_id = r.reporter_id
+         LEFT JOIN public.incident_categories c
+            ON c.category_id = r.category_id
+         LEFT JOIN LATERAL (
+            SELECT il.*
+            FROM public.incident_locations il
+            WHERE il.report_id = r.report_id
+            ORDER BY il.location_id DESC
+            LIMIT 1
+         ) l ON TRUE
+         LEFT JOIN public.barangays b
+            ON b.barangay_id = l.barangay_id
+         LEFT JOIN public.resident_profiles rp
+            ON rp.user_id = r.reporter_id
          ${filter}
-         ORDER BY CASE WHEN r.status = 'Pending' THEN 0 ELSE 1 END, r.reported_at DESC
-         LIMIT $${values.length - 1} OFFSET $${values.length}`,
+         ORDER BY
+            CASE WHEN r.status = 'Pending' THEN 0 ELSE 1 END,
+            r.reported_at DESC
+         LIMIT $${values.length - 1}
+         OFFSET $${values.length}`,
         values
     );
+
     return result.rows;
 }
+
 
 /* ============================== REPORT DETAIL ============================== */
 
@@ -261,6 +291,91 @@ async function assignResponseUnit(reportId, unitId, dispatcherId, notes) {
     }
 }
 
+/* ============================== DISPATCHER INCIDENT HISTORY ============================== */
+
+async function listDispatcherHistory({ type, limit = 100 } = {}) {
+    const allowedTypes = new Set(['Incident', 'Dispatch', 'SOS']);
+    const normalizedType = allowedTypes.has(type) ? type : null;
+    const safeLimit = Math.min(200, Math.max(1, Number.parseInt(limit, 10) || 100));
+
+    const result = await pool.query(
+        `SELECT *
+         FROM (
+             SELECT
+                 'Incident'::text AS record_type,
+                 r.reference_number,
+                 COALESCE(c.category_name, 'Incident report') AS emergency_type,
+                 h.previous_status,
+                 h.new_status,
+                 h.remarks AS notes,
+                 h.changed_at,
+                 COALESCE(
+                     NULLIF(BTRIM(CONCAT_WS(' ', rp.first_name, rp.middle_name, rp.surname)), ''),
+                     CASE
+                         WHEN u.user_id IS NULL THEN 'System / Unavailable'
+                         ELSE CONCAT('Role ', u.role_id, ' · Account #', u.user_id)
+                     END
+                 ) AS changed_by,
+                 NULL::text AS unit_code
+             FROM public.incident_status_history h
+             JOIN public.incident_reports r ON r.report_id = h.report_id
+             LEFT JOIN public.incident_categories c ON c.category_id = r.category_id
+             LEFT JOIN public.users u ON u.user_id = h.changed_by
+             LEFT JOIN public.resident_profiles rp ON rp.user_id = h.changed_by
+
+             UNION ALL
+
+             SELECT
+                 'Dispatch'::text AS record_type,
+                 COALESCE(r.reference_number, a.reference_number, CONCAT('Dispatch #', d.dispatch_id)) AS reference_number,
+                 COALESCE(ic.category_name, ac.category_name, 'Emergency response') AS emergency_type,
+                 h.previous_status,
+                 h.new_status,
+                 h.notes,
+                 h.changed_at,
+                 CASE
+                     WHEN u.user_id IS NULL THEN 'System / Unavailable'
+                     ELSE CONCAT('Role ', u.role_id, ' · Account #', u.user_id)
+                 END AS changed_by,
+                 ru.unit_code
+             FROM public.dispatch_status_history h
+             JOIN public.dispatches d ON d.dispatch_id = h.dispatch_id
+             LEFT JOIN public.incident_reports r ON r.report_id = d.report_id
+             LEFT JOIN public.sos_alerts a ON a.alert_id = d.sos_alert_id
+             LEFT JOIN public.incident_categories ic ON ic.category_id = r.category_id
+             LEFT JOIN public.incident_categories ac ON ac.category_id = a.category_id
+             LEFT JOIN public.response_units ru ON ru.unit_id = d.unit_id
+             LEFT JOIN public.users u ON u.user_id = h.changed_by
+
+             UNION ALL
+
+             SELECT
+                 'SOS'::text AS record_type,
+                 a.reference_number,
+                 COALESCE(c.category_name, a.category_description, 'Emergency SOS') AS emergency_type,
+                 h.previous_status,
+                 h.new_status,
+                 h.notes,
+                 h.changed_at,
+                 CASE
+                     WHEN u.user_id IS NULL THEN 'System / Unavailable'
+                     ELSE CONCAT('Role ', u.role_id, ' · Account #', u.user_id)
+                 END AS changed_by,
+                 NULL::text AS unit_code
+             FROM public.sos_status_history h
+             JOIN public.sos_alerts a ON a.alert_id = h.alert_id
+             LEFT JOIN public.incident_categories c ON c.category_id = a.category_id
+             LEFT JOIN public.users u ON u.user_id = h.changed_by
+         ) AS combined_history
+         WHERE ($1::text IS NULL OR record_type = $1)
+         ORDER BY changed_at DESC
+         LIMIT $2`,
+        [normalizedType, safeLimit]
+    );
+
+    return result.rows;
+}
+
 /* ============================== DISPATCHER SUMMARY ============================== */
 
 async function getDispatcherSummary() {
@@ -278,5 +393,5 @@ async function getDispatcherSummary() {
 
 module.exports = {
     REPORT_TRANSITIONS, listReports, getReportDetail, updateReportStatus,
-    listResponseUnits, assignResponseUnit, getDispatcherSummary
+    listResponseUnits, assignResponseUnit, getDispatcherSummary, listDispatcherHistory
 };

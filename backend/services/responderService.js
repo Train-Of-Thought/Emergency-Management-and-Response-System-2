@@ -47,6 +47,39 @@ async function listAssignments(userId) {
     return result.rows;
 }
 
+/* ============================== RESPONDER COMPLETED RESPONSE HISTORY ============================== */
+
+async function listResponderHistory(userId, limit = 50) {
+    const result = await pool.query(
+        `SELECT dr.dispatch_responder_id, dr.dispatch_id, dr.assignment_status,
+                dr.is_lead, dr.assigned_at, dr.completed_at, dr.notes AS responder_notes,
+                d.dispatch_status, d.completed_at AS dispatch_completed_at,
+                d.completion_outcome, ru.unit_code, ru.unit_type,
+                COALESCE(a.reference_number, r.reference_number) AS reference_number,
+                COALESCE(ic.category_name, c.category_name, 'Emergency') AS emergency_type,
+                COALESCE(a.category_description, r.description, 'Emergency response') AS description,
+                COALESCE(a.alert_status, r.status) AS emergency_status,
+                COALESCE(a.created_at, r.reported_at) AS reported_at,
+                COALESCE(a.latitude, il.latitude) AS latitude,
+                COALESCE(a.longitude, il.longitude) AS longitude,
+                il.address AS incident_address
+         FROM public.dispatch_responders dr
+         JOIN public.dispatches d ON d.dispatch_id = dr.dispatch_id
+         JOIN public.response_units ru ON ru.unit_id = d.unit_id
+         LEFT JOIN public.sos_alerts a ON a.alert_id = d.sos_alert_id
+         LEFT JOIN public.incident_reports r ON r.report_id = d.report_id
+         LEFT JOIN public.incident_categories ic ON ic.category_id = a.category_id
+         LEFT JOIN public.incident_categories c ON c.category_id = r.category_id
+         LEFT JOIN public.incident_locations il ON il.report_id = r.report_id
+         WHERE dr.responder_user_id = $1
+           AND dr.assignment_status IN ('Completed', 'Unable to Respond')
+         ORDER BY COALESCE(dr.completed_at, d.completed_at, dr.assigned_at) DESC
+         LIMIT $2`,
+        [userId, Math.min(Math.max(Number(limit) || 50, 1), 100)]
+    );
+    return result.rows;
+}
+
 async function updateAssignment(userId, assignmentId, status, notes = '') {
     const transitions = {
         Assigned: ['Acknowledged', 'Unable to Respond'],
@@ -877,13 +910,54 @@ async function createFieldReport(userId, assignmentId, reportType, reportText) {
     return { success: true, fieldReport: result.rows[0] };
 }
 
+/* ============================== PERSONNEL INSTRUCTIONS ============================== */
+
+async function listResponderInstructions(userId, assignmentId) {
+    const result = await pool.query(
+        `SELECT i.instruction_id, i.dispatch_id, i.dispatch_responder_id,
+                i.instruction_text, i.is_read, i.read_at, i.created_at,
+                i.sender_user_id,
+                COALESCE(NULLIF(rr.full_name, ''), 'Personnel') AS sender_name
+         FROM public.dispatch_responder_instructions i
+         JOIN public.dispatch_responders dr
+           ON dr.dispatch_responder_id = i.dispatch_responder_id
+         LEFT JOIN LATERAL (
+             SELECT full_name FROM public.registration_requests
+             WHERE user_id = i.sender_user_id
+             ORDER BY submitted_at DESC LIMIT 1
+         ) rr ON TRUE
+         WHERE i.dispatch_responder_id = $1
+           AND dr.responder_user_id = $2
+         ORDER BY i.created_at DESC`,
+        [assignmentId, userId]
+    );
+    return result.rows;
+}
+
+async function markResponderInstructionRead(userId, instructionId) {
+    const result = await pool.query(
+        `UPDATE public.dispatch_responder_instructions i
+         SET is_read = TRUE, read_at = COALESCE(i.read_at, CURRENT_TIMESTAMP)
+         FROM public.dispatch_responders dr
+         WHERE i.instruction_id = $1
+           AND dr.dispatch_responder_id = i.dispatch_responder_id
+           AND dr.responder_user_id = $2
+         RETURNING i.instruction_id, i.is_read, i.read_at`,
+        [instructionId, userId]
+    );
+    return result.rows[0] || null;
+}
+
 module.exports = {
     listAssignments,
+    listResponderHistory,
     updateAssignment,
     completeAssignment,
     recordLocation,
     assignResponder,
     listAvailableResponders,
     listFieldReports,
-    createFieldReport
+    createFieldReport,
+    listResponderInstructions,
+    markResponderInstructionRead
 };

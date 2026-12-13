@@ -257,7 +257,9 @@ async function updateTrackingMap(alert) {
     const responderPositions = resources.flatMap(resource => (Array.isArray(resource.responders) ? resource.responders : [])
         .filter(person => person.latitude !== null && person.latitude !== undefined && Number.isFinite(Number(person.latitude)) && Number.isFinite(Number(person.longitude)))
         .map(person => ({ ...person, assignment_status: person.status, recorded_at: person.location_updated_at, unit_code: resource.unit_code, unit_status: resource.dispatch_status })));
-    const leadResponder = responderPositions.find(person => person.is_lead && ['Acknowledged', 'En Route', 'On Scene'].includes(person.assignment_status));
+    const leadResponder = responderPositions
+        .filter(person => person.is_lead && ['Acknowledged', 'En Route', 'On Scene'].includes(person.assignment_status))
+        .sort((a, b) => new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime())[0] || null;
     const activeUnit = ['Assigned', 'Acknowledged', 'En Route', 'On Scene'].includes(alert.dispatch_status);
     const hasUnit = activeUnit && alert.unit_latitude !== null && alert.unit_latitude !== undefined &&
         Number.isFinite(Number(alert.unit_latitude)) && Number.isFinite(Number(alert.unit_longitude));
@@ -469,6 +471,28 @@ function renderTracking(alert) {
     document.getElementById('unitLocationStatus').textContent = alert.unit_location_updated_at
         ? `Response unit GPS last updated: ${unitTime.toLocaleString()}${unitStale ? ' · STALE / LAST KNOWN POSITION' : ''}.`
         : 'Response unit GPS: waiting for the assigned Personnel member to enable sharing.';
+
+    /* ============================== LEAD RESPONDER GPS STATUS ============================== */
+
+    const responderStatusTarget = document.getElementById('responderLocationStatus');
+    if (responderStatusTarget) {
+        const leadResponderRecords = (Array.isArray(alert.response_resources) ? alert.response_resources : [])
+            .flatMap(resource => (Array.isArray(resource.responders) ? resource.responders : [])
+                .filter(person => person.is_lead === true));
+        const latestLeadResponder = leadResponderRecords
+            .filter(person => person.location_updated_at)
+            .sort((a, b) => new Date(b.location_updated_at).getTime() - new Date(a.location_updated_at).getTime())[0];
+
+        if (latestLeadResponder) {
+            const responderTime = new Date(latestLeadResponder.location_updated_at);
+            const responderStale = !isFreshLocation(latestLeadResponder.location_updated_at);
+            responderStatusTarget.textContent = `Lead Responder GPS last updated: ${responderTime.toLocaleString()}${responderStale ? ' · STALE / LAST KNOWN POSITION' : ' · CURRENT'}.`;
+        } else if (leadResponderRecords.length) {
+            responderStatusTarget.textContent = 'Lead Responder GPS: assigned, but no GPS location has been shared yet.';
+        } else {
+            responderStatusTarget.textContent = 'Lead Responder GPS: no Lead Responder has been assigned yet.';
+        }
+    }
 
     updateTrackingMap(alert);
     if (['Completed', 'Closed'].includes(alert.alert_status)) {

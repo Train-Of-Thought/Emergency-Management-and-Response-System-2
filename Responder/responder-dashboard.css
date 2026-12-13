@@ -755,3 +755,32 @@
         align-items: flex-start;
     }
 }
+/* ============================== RESPONDER RESPONSE HISTORY ============================== */
+.responder-history-list { display: flex; flex-direction: column; gap: 12px; }
+.responder-history-card { padding: 16px; border: 1px solid #d9e2ec; border-radius: 12px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+.responder-history-card strong { color: #173c61; }
+.responder-history-card small { color: #627d98; }
+.responder-history-card p { margin: 0; color: #334e68; }
+.responder-history-status { align-self: flex-start; padding: 4px 9px; border-radius: 999px; background: #e6f0fa; color: #173c61; font-size: 0.82rem; font-weight: 700; }
+.responder-history-refresh { border: 1px solid #173c61; border-radius: 8px; padding: 9px 13px; background: #fff; color: #173c61; cursor: pointer; }
+
+/* ============================== PERSONNEL INSTRUCTION VISIBILITY ============================== */
+
+.responder-instruction-entry {
+    margin: 10px 0;
+    padding: 12px;
+    border: 1px solid rgba(88, 145, 157, 0.35);
+    border-radius: 10px;
+    background: rgba(20, 48, 58, 0.45);
+}
+
+.responder-instruction-entry p {
+    margin: 8px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.responder-instruction-entry small {
+    display: block;
+    opacity: 0.75;
+}

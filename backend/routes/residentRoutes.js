@@ -1,3 +1,4 @@
+
 /* ============================== IMPORT DEPENDENCIES ============================== */
 
 const express = require('express');
@@ -43,14 +44,40 @@ router.get('/profile', requireAuthentication(), recordMeaningfulActivity(), requ
 });
 
 /* ============================== RESIDENT SOS ASSISTANCE CONFIRMATION ============================== */
+
 router.post('/sos/:alertId/confirmation', requireTrustedOrigin, requireCsrfToken, requireAuthentication(), recordMeaningfulActivity(), requireRole(ROLE_IDS.RESIDENT), async (req, res) => {
     try {
         const alertId = Number(req.params.alertId);
         if (!Number.isInteger(alertId) || alertId <= 0) return res.status(400).json({ success: false, message: 'Invalid SOS alert identifier.' });
-        const result = await sosService.confirmSOSAssistance({ alertId, residentId: req.session.userId, assistanceReceived: req.body.assistanceReceived, reason: req.body.reason });
-        if (!result.success) return res.status(result.reason === 'not_found' ? 404 : 409).json({ success: false, reason: result.reason, message: result.reason === 'reason_required' ? 'Please explain what assistance is still needed.' : 'This emergency is not currently awaiting confirmation.' });
-        return res.status(200).json({ success: true, alertStatus: result.alertStatus, message: result.alertStatus === 'Completed' ? 'Thank you for confirming that assistance was received.' : 'The Dispatcher has been notified that more assistance is needed.' });
-    } catch (error) { console.error('Resident SOS confirmation error:', error.message); return res.status(500).json({ success: false, message: 'Unable to record your confirmation.' }); }
+
+        const result = await sosService.confirmSOSAssistance({
+            alertId,
+            residentId: req.session.userId,
+            assistanceReceived: req.body.assistanceReceived,
+            reason: req.body.reason
+        });
+
+        if (!result.success) {
+            return res.status(result.reason === 'not_found' ? 404 : 409,).json({
+                success: false,
+                reason: result.reason,
+                message: result.reason === 'reason_required'
+                    ? 'Please explain what assistance is still needed.'
+                    : 'This emergency is not currently awaiting confirmation.'
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            alertStatus: result.alertStatus,
+            message: result.alertStatus === 'Completed'
+                ? 'Thank you for confirming that assistance was received.'
+                : 'The Dispatcher has been notified that more assistance is needed.'
+        });
+    } catch (error) {
+        console.error('Resident SOS confirmation error:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to record your confirmation.' });
+    }
 });
 
 /* ============================== RESIDENT REPORT HISTORY ============================== */
@@ -64,7 +91,6 @@ router.get('/reports', requireAuthentication(), recordMeaningfulActivity(), requ
         return res.status(500).json({ success: false, message: 'Unable to load your report history.' });
     }
 });
-
 
 /* ============================== RESIDENT SOS ALERT ============================== */
 
@@ -93,6 +119,48 @@ router.post('/sos', requireTrustedOrigin, requireCsrfToken, requireAuthenticatio
     }
 });
 
+/* ============================== RESIDENT SOS REPORTER LOCATION ============================== */
+
+router.patch('/sos/:alertId/location', requireTrustedOrigin, requireCsrfToken, requireAuthentication(), recordMeaningfulActivity(), requireRole(ROLE_IDS.RESIDENT), residentLocationLimiter, async (req, res) => {
+    try {
+        const alertId = Number(req.params.alertId);
+
+        if (!Number.isInteger(alertId) || alertId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid SOS alert identifier.'
+            });
+        }
+
+        const result = await sosService.updateResidentReporterLocation(
+            req.session.userId,
+            alertId,
+            req.body || {}
+        );
+
+        if (!result.success) {
+            return res.status(result.reason === 'not_found_or_closed' ? 404 : 400).json({
+                success: false,
+                message: result.reason === 'not_found_or_closed'
+                    ? 'SOS alert not found or already closed.'
+                    : 'Please provide valid reporter GPS coordinates.'
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            location: result.location
+        });
+
+    } catch (error) {
+        console.error('Resident reporter location update error:', error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to update the reporter location.'
+        });
+    }
+});
 
 /* ============================== RESIDENT SOS TRACKING ============================== */
 
@@ -107,6 +175,17 @@ router.get('/sos/current', requireAuthentication(), requireRole(ROLE_IDS.RESIDEN
     }
 });
 
+router.get('/sos/history', requireAuthentication(), recordMeaningfulActivity(), requireRole(ROLE_IDS.RESIDENT), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const history = await sosService.getResidentSOSHistory(req.session.userId);
+        return res.status(200).json({ success: true, history });
+    } catch (error) {
+        console.error('Resident SOS history error:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to load your SOS history.' });
+    }
+});
+
 router.get('/sos/:alertId', requireAuthentication(), requireRole(ROLE_IDS.RESIDENT), async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -114,8 +193,10 @@ router.get('/sos/:alertId', requireAuthentication(), requireRole(ROLE_IDS.RESIDE
         if (!Number.isInteger(alertId) || alertId <= 0) {
             return res.status(400).json({ success: false, message: 'Invalid SOS alert identifier.' });
         }
+
         const alert = await sosService.getResidentSOSStatus(req.session.userId, alertId);
         if (!alert) return res.status(404).json({ success: false, message: 'SOS alert not found.' });
+
         return res.status(200).json({ success: true, alert });
     } catch (error) {
         console.error('Resident SOS detail error:', error.message);
@@ -123,6 +204,6 @@ router.get('/sos/:alertId', requireAuthentication(), requireRole(ROLE_IDS.RESIDE
     }
 });
 
-
+/* ============================== EXPORT ROUTER ============================== */
 
 module.exports = router;

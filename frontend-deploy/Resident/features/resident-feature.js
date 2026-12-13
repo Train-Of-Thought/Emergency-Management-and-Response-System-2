@@ -77,6 +77,19 @@ function showFeatureToast(message) {
     }, 4000);
 }
 
+/* ============================== RETURN TO ACTIVE SOS ============================== */
+
+function addBackToSosTrackingLink() {
+    const backLink = createElement(
+        'a',
+        'feature-back-link feature-back-to-sos',
+        '← Back to SOS Tracking'
+    );
+
+    backLink.href = '../resident-dashboard.html?screen=sosTrackingScreen';
+    featurePageDescription.insertAdjacentElement('afterend', backLink);
+}
+
 /* ============================== API REQUEST ============================== */
 
 async function ensureCsrfToken() {
@@ -1196,6 +1209,7 @@ function initializeResidentFeaturePage() {
     document.title = `${feature.title} | EMRS`;
     featurePageTitle.textContent = feature.title;
     featurePageDescription.textContent = feature.description;
+    addBackToSosTrackingLink();
 
     const activeNav = featureKey === 'community' || featureKey === 'community-map' ? 'community' : featureKey;
     document.querySelectorAll('[data-feature-nav]').forEach(function (item) {

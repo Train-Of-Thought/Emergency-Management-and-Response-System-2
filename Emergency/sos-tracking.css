@@ -78,6 +78,7 @@
 .tracking-map-legend i { width: 10px; height: 10px; display: inline-block; border-radius: 50%; }
 .reporter-marker { background: #d94755; }
 .unit-marker { background: #2877b8; }
+.responder-marker { background: #174f86; }
 .route-marker { width: 18px !important; height: 3px !important; border-radius: 0 !important; background: #277c63; }
 .tracking-attribution { margin: 9px 0 0; color: #8190a0; font-size: 10px; }
 

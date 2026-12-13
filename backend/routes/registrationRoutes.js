@@ -157,6 +157,28 @@ router.post(
 
 /* ============================== REQUEST MOBILE OTP ============================== */
 
+/* ============================== RETURN TO ACCOUNT DETAILS ============================== */
+
+router.post(
+    '/back-to-details',
+    requireTrustedOrigin,
+    requireCsrfToken,
+    requireRegistrationSession({
+        recordActivity: true
+    }),
+    async (req, res) => {
+        try {
+            const result =
+                await registrationService.returnToAccountDetails(req);
+
+            return res.status(200).json(result);
+
+        } catch (error) {
+            return handleRegistrationError(error, res);
+        }
+    }
+);
+
 router.post(
     '/otp/request',
     requireTrustedOrigin,
